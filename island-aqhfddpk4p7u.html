@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dex 生活投資｜決策島</title>
+<style>
+:root{ --ink:#2B3A4C; --sub:#7B6B5B; --sand:#FCE8C2; --brand:#F28C38; }
+*{ box-sizing:border-box; margin:0; padding:0; }
+body{ font-family:"Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif; color:var(--ink); min-height:100vh; overflow-x:hidden;
+  background:linear-gradient(180deg,#BFE6F7 0,#8ED1F2 30%,#5DB6E3 100%); padding:22px 20px 40px; }
+/* 海浪 */
+.sea{ position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+  background:repeating-radial-gradient(ellipse 60px 14px at 30px 10px,transparent 0 9px,rgba(255,255,255,.55) 10px 12px,transparent 13px);
+  background-size:120px 70px; animation:waves 9s linear infinite; }
+@keyframes waves{ to{ background-position:120px 70px } }
+.sun{ position:fixed; top:-40px; right:-40px; width:200px; height:200px; border-radius:50%; background:radial-gradient(circle,#FFE38A 0,#FFD23F 55%,transparent 70%); z-index:0; animation:pulse 5s ease-in-out infinite; }
+@keyframes pulse{ 50%{ transform:scale(1.08) } }
+.cloud{ position:fixed; z-index:0; font-size:60px; opacity:.85; animation:drift linear infinite; top:8vh; }
+@keyframes drift{ from{ transform:translateX(-20vw) } to{ transform:translateX(120vw) } }
+.wrap{ position:relative; z-index:1; max-width:1680px; margin:0 auto; }
+
+header{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; color:#fff; text-shadow:0 2px 8px rgba(0,60,100,.25); }
+h1{ font-size:clamp(28px,3.6vw,46px); font-weight:900; letter-spacing:3px; }
+h1 small{ display:block; font-size:15px; font-weight:600; letter-spacing:0; margin-top:4px; opacity:.95; }
+header a{ color:#fff; font-weight:800; font-size:14px; background:rgba(255,255,255,.2); padding:8px 14px; border-radius:999px; text-decoration:none; }
+
+.grid{ display:grid; grid-template-columns:330px 1fr 330px; gap:18px; align-items:start; }
+@media (max-width:1260px){ .grid{ grid-template-columns:1fr; } .sticky{ position:static; } }
+.panel{ background:rgba(255,255,255,.92); border-radius:26px; padding:16px; box-shadow:0 14px 34px rgba(0,60,100,.18); }
+.panel h2{ font-size:19px; font-weight:900; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.panel h2 .n{ margin-left:auto; font-size:12px; color:var(--sub); font-weight:700; }
+.sticky{ position:sticky; top:14px; }
+
+/* 碼頭（投遞區） */
+.drop{ border:3px dashed #9CCBE6; border-radius:20px; padding:18px 12px; text-align:center; color:#4D7A96; font-size:14px; line-height:1.6; transition:all .2s; background:#F4FAFE; cursor:pointer; }
+.drop b{ display:block; font-size:30px; margin-bottom:2px; }
+.drop.over{ border-color:var(--brand); background:#FFF4E6; color:var(--brand); transform:scale(1.02); }
+.drop.over b{ animation:bob .5s ease-in-out infinite alternate; }
+textarea{ width:100%; border:2px solid #E5EEF5; border-radius:14px; padding:10px 12px; font:inherit; font-size:14px; resize:vertical; outline:none; }
+textarea:focus{ border-color:#9CCBE6; }
+.btn{ border:none; cursor:pointer; border-radius:999px; padding:8px 14px; font:inherit; font-size:14px; font-weight:800; background:var(--ink); color:#fff; transition:transform .15s, filter .15s; }
+.btn:hover{ transform:translateY(-2px); filter:brightness(1.1); }
+.btn.ghost{ background:#EEF3F8; color:var(--ink); }
+.btn.org{ background:var(--brand); }
+.row{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+
+.tray{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+.pkg{ display:flex; align-items:center; gap:10px; background:#FFF8EC; border:2px solid #F6DDBD; border-radius:16px; padding:9px 10px; cursor:grab; transition:all .2s; animation:land .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes land{ from{ transform:translateY(-30px) scale(.6); opacity:0 } }
+.pkg.sel{ border-color:var(--brand); box-shadow:0 0 0 4px #FFE2C2; }
+.pkg .ic{ font-size:24px; }
+.pkg .t{ flex:1; min-width:0; } .pkg .t b{ display:block; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pkg .t span{ font-size:12px; color:var(--sub); }
+.pkg .x{ border:none; background:none; cursor:pointer; font-size:16px; opacity:.5; } .pkg .x:hover{ opacity:1; }
+.empty{ font-size:13px; color:#8BA3B5; text-align:center; padding:10px 0; }
+.rec{ margin-top:14px; }
+.rec h3{ font-size:15px; margin-bottom:8px; }
+.rc{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:14px; background:#fff; border:2px solid color-mix(in srgb,var(--c) 30%,#fff); margin-bottom:7px; cursor:pointer; transition:transform .15s; }
+.rc:hover{ transform:translateX(4px); }
+.rc .md{ font-size:20px; } .rc .e{ width:34px; height:34px; border-radius:50%; background:color-mix(in srgb,var(--c) 18%,#fff); display:grid; place-items:center; font-size:18px; flex:none; }
+.rc b{ font-size:15px; } .rc span{ font-size:12px; color:var(--sub); display:block; }
+.rc .go{ margin-left:auto; font-size:12px; font-weight:800; color:var(--c); }
+
+/* 島 */
+.island{ background:radial-gradient(ellipse at 50% 40%,#FFF3D6 0,var(--sand) 60%,#F6D9A3 100%); border-radius:70px; padding:26px 22px 30px; position:relative;
+  box-shadow:0 0 0 14px #F7DCA8, 0 0 0 28px rgba(255,255,255,.45), 0 30px 60px rgba(0,60,100,.25); margin:28px 28px 40px; }
+@media (max-width:700px){ .island{ margin:20px 6px 30px; border-radius:40px; padding:18px 10px; } }
+.island:before{ content:"🌴"; position:absolute; left:-18px; top:-36px; font-size:64px; transform:rotate(-12deg); }
+.island:after{ content:"🌴"; position:absolute; right:-14px; bottom:-30px; font-size:58px; transform:rotate(10deg); }
+.isl-h{ text-align:center; font-size:15px; color:var(--sub); margin-bottom:14px; font-weight:700; }
+.villages{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; }
+.vil{ background:rgba(255,255,255,.55); border-radius:24px; padding:10px 8px 8px; border:3px solid color-mix(in srgb,var(--c) 35%,transparent); }
+.flag{ display:inline-flex; align-items:center; gap:6px; background:var(--c); color:#fff; font-weight:900; font-size:15px; border-radius:999px; padding:5px 14px; margin:0 0 6px 6px; }
+.chars{ display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
+.ch{ width:92px; text-align:center; cursor:pointer; position:relative; padding:4px 2px 6px; border-radius:18px; transition:background .2s, transform .2s; }
+.ch:hover{ background:rgba(255,255,255,.8); transform:translateY(-3px); }
+.ch .av{ width:74px; margin:0 auto; }
+.ch .nm{ font-size:13px; font-weight:900; line-height:1.2; }
+.ch .lk{ position:absolute; top:2px; right:6px; font-size:12px; }
+.ch.over{ background:#fff; box-shadow:0 0 0 4px var(--c); transform:scale(1.1); }
+.ch.hit{ background:#fff; box-shadow:0 0 0 3px var(--c), 0 0 22px color-mix(in srgb,var(--c) 60%,transparent); }
+.ch.hit .av svg{ animation:hop .5s cubic-bezier(.3,1.6,.5,1) infinite alternate; }
+.ch .medal{ position:absolute; top:-12px; left:50%; transform:translateX(-50%); font-size:20px; display:none; }
+.ch.hit .medal{ display:block; animation:bob .6s ease-in-out infinite alternate; }
+.ch.dim{ opacity:.35; filter:saturate(.4); }
+.ch.catch .av svg{ animation:catch .9s cubic-bezier(.3,1.6,.5,1); }
+@keyframes catch{ 0%{ transform:translateY(0) } 35%{ transform:translateY(-22px) rotate(-8deg) } 70%{ transform:translateY(0) scale(1.12,.9) } 100%{ transform:none } }
+@keyframes bob{ to{ transform:translate(-50%,-5px) } }
+.drop.over b, .ch.hit .medal{ }
+
+svg.chibi{ display:block; width:100%; overflow:visible; }
+.av svg{ animation:breathe 3.2s ease-in-out infinite; animation-delay:var(--d,0s); transform-origin:50% 95%; }
+@keyframes breathe{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-3px) scale(1.015,.985) } }
+.eyes{ transform-box:fill-box; transform-origin:center; animation:blink 4.6s infinite; animation-delay:var(--d,0s); }
+@keyframes blink{ 0%,93%,100%{ transform:scaleY(1) } 96%{ transform:scaleY(.08) } }
+@keyframes hop{ from{ transform:translateY(0) rotate(-3deg) } to{ transform:translateY(-9px) rotate(3deg) } }
+
+/* 派工單 */
+.qtools{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+.qtools .btn{ font-size:12.5px; padding:6px 11px; }
+.qi{ border-radius:16px; background:#fff; border:2px solid #EEF3F8; border-left:6px solid var(--c); padding:9px 10px; margin-bottom:8px; animation:land .45s cubic-bezier(.3,1.6,.5,1); }
+.qi.done{ opacity:.5; } .qi.done .cmdline{ text-decoration:line-through; }
+.qi .h{ display:flex; align-items:center; gap:6px; font-size:14px; font-weight:900; }
+.qi .h span{ font-size:11.5px; color:var(--sub); font-weight:600; margin-left:auto; }
+.cmdline{ font-family:Consolas,"Microsoft JhengHei",monospace; font-size:12.5px; color:#3E5063; background:#F5F8FB; border-radius:10px; padding:6px 8px; margin-top:6px; word-break:break-all;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.qi .acts{ display:flex; gap:4px; margin-top:6px; justify-content:flex-end; }
+.qi .acts button{ border:none; background:#EEF3F8; border-radius:10px; padding:4px 9px; cursor:pointer; font-size:13px; }
+.qi .acts button:hover{ background:#DDE8F2; }
+
+/* 交辦視窗 */
+#ov{ position:fixed; inset:0; background:rgba(20,50,80,.4); backdrop-filter:blur(5px); display:none; align-items:center; justify-content:center; z-index:50; padding:16px; }
+#ov.on{ display:flex; animation:fade .2s; }
+@keyframes fade{ from{ opacity:0 } }
+.card{ --c:#F28C38; width:min(640px,100%); max-height:92vh; overflow:auto; background:linear-gradient(180deg,#FFF8EC,#FFF3E2); border-radius:30px; box-shadow:0 30px 70px rgba(0,0,0,.3); animation:zoom .4s cubic-bezier(.3,1.5,.5,1); }
+@keyframes zoom{ from{ transform:scale(.7) translateY(30px); opacity:0 } }
+.card .bar{ background:var(--c); color:#fff; padding:12px 20px; font-weight:900; display:flex; justify-content:space-between; align-items:center; }
+.card .bar button{ background:rgba(255,255,255,.25); border:none; color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:17px; }
+.cin{ padding:18px 22px 22px; }
+.hero{ display:flex; gap:16px; align-items:center; }
+.hero .av{ width:120px; flex:none; background:#fff; border-radius:26px; padding:8px 6px 0; border:3px solid color-mix(in srgb,var(--c) 40%,#fff); position:relative; }
+.hero .av svg{ animation:catch 1s cubic-bezier(.3,1.6,.5,1); }
+.hero .av .box{ position:absolute; top:-18px; left:50%; font-size:30px; animation:boxdrop .9s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes boxdrop{ from{ transform:translate(-50%,-80px) rotate(-30deg); opacity:0 } to{ transform:translate(-50%,0) rotate(0); opacity:1 } }
+.hero h3{ font-size:28px; font-weight:900; } .hero p{ font-size:14px; color:var(--sub); margin-top:4px; line-height:1.55; }
+.lab{ font-size:14px; font-weight:900; margin:16px 0 6px; }
+.does{ list-style:none; font-size:14px; line-height:1.6; }
+.does li:before{ content:"✓ "; color:var(--c); font-weight:900; }
+.inbox{ font-size:13.5px; background:#fff; border-radius:12px; padding:8px 12px; color:#46586C; border:2px dashed #EADBC6; word-break:break-all; }
+#cmd{ min-height:90px; font-family:Consolas,"Microsoft JhengHei",monospace; font-size:13.5px; }
+.lock{ display:flex; gap:8px; align-items:flex-start; background:#FDECEC; color:#B22; border-radius:12px; padding:10px 12px; font-size:13.5px; font-weight:700; margin-top:10px; line-height:1.5; }
+.lock input{ margin-top:3px; width:18px; height:18px; }
+.btn[disabled]{ opacity:.4; pointer-events:none; }
+.hint{ font-size:12px; color:var(--sub); margin-top:6px; }
+
+.pt{ position:fixed; pointer-events:none; z-index:60; font-size:22px; }
+#toast{ position:fixed; left:50%; bottom:22px; transform:translate(-50%,170%); background:var(--ink); color:#fff; border-radius:14px; padding:11px 18px; font-size:14px; z-index:70; transition:transform .3s cubic-bezier(.3,1.5,.5,1); max-width:92vw; }
+#toast.on{ transform:translate(-50%,0); }
+
+/* ===== 分頁 ===== */
+.tabs{ display:flex; gap:8px; margin:-4px 0 16px; }
+.tabs button{ border:none; cursor:pointer; font:inherit; font-size:16px; font-weight:900; padding:10px 20px; border-radius:16px 16px 6px 6px;
+  background:rgba(255,255,255,.35); color:#fff; text-shadow:0 1px 4px rgba(0,60,100,.3); transition:all .2s; }
+.tabs button.on{ background:#fff; color:var(--ink); text-shadow:none; box-shadow:0 -4px 14px rgba(0,60,100,.15); }
+.tabs button:hover{ transform:translateY(-2px); }
+
+/* ===== 辦公室 ===== */
+.ogrid{ display:grid; grid-template-columns:330px 1fr; gap:18px; align-items:start; }
+@media (max-width:1100px){ .ogrid{ grid-template-columns:1fr; } }
+.otools{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:13px; color:var(--sub); }
+.otools span{ flex:1; min-width:200px; }
+.otools .btn{ padding:5px 12px; }
+#viewport{ width:100%; overflow:auto; border-radius:20px; background:linear-gradient(180deg,#E9F4FB,#F8F3EA); }
+#sizer{ position:relative; }
+#stage{ position:absolute; left:0; top:0; transform-origin:0 0; }
+#stage .floor{ position:absolute; left:0; top:0; }
+.sign{ position:absolute; transform:translate(-50%,calc(-100% - 22px)); background:var(--c); color:#fff; font-weight:900; font-size:19px; white-space:nowrap;
+  border-radius:12px; padding:6px 14px; box-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,#000); }
+.desk{ position:absolute; width:100px; transform:translate(-50px,-50px); pointer-events:none; }
+.desk svg{ display:block; }
+.desk .tag{ position:absolute; top:84px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:13px; font-weight:900; color:#fff;
+  background:color-mix(in srgb,var(--c) 85%,#000); border-radius:8px; padding:2px 8px; opacity:.92; }
+.desk .scr{ transition:fill .3s; }
+.desk.on .scr{ fill:#9FF0FF; animation:scr .6s steps(2) infinite; }
+@keyframes scr{ 50%{ fill:#D6FFFF } }
+.deco{ position:absolute; transform:translate(-50%,-90%); font-size:38px; pointer-events:none; }
+.agent{ position:absolute; width:78px; transform:translate(-50%,-100%); cursor:pointer; }
+.agent .body{ position:relative; transition:transform .35s cubic-bezier(.3,1.4,.5,1); }
+.agent.seated .body{ transform:translateY(30px); }
+.agent .av{ transition:transform .15s; }
+.agent.flip .av{ transform:scaleX(-1); }
+.agent:hover .av svg{ animation:hop .45s cubic-bezier(.3,1.6,.5,1) infinite alternate; }
+.agent.walk .av svg{ animation:walkb .3s ease-in-out infinite alternate; }
+@keyframes walkb{ from{ transform:translateY(0) rotate(-6deg) } to{ transform:translateY(-7px) rotate(6deg) } }
+.agent.working .av svg{ animation:typing .18s ease-in-out infinite alternate; }
+@keyframes typing{ to{ transform:translateY(-3px) } }
+.agent .box{ display:none; position:absolute; bottom:14px; left:50%; transform:translateX(-50%); font-size:30px; filter:drop-shadow(0 3px 2px rgba(0,0,0,.2)); }
+.agent.carry .box{ display:block; animation:boxb .3s ease-in-out infinite alternate; }
+@keyframes boxb{ to{ transform:translate(-50%,-4px) } }
+.agent .bub{ position:absolute; left:50%; bottom:100%; transform:translate(-50%,6px) scale(.5); opacity:0; white-space:nowrap; background:#fff; color:var(--ink);
+  font-size:17px; font-weight:800; border-radius:14px; padding:5px 10px; box-shadow:0 4px 12px rgba(0,0,0,.15); transition:all .25s cubic-bezier(.3,1.6,.5,1); pointer-events:none; }
+.agent .bub:after{ content:""; position:absolute; left:50%; bottom:-8px; margin-left:-6px; border:6px solid transparent; border-top-color:#fff; }
+.agent .bub.on{ transform:translate(-50%,-4px) scale(1); opacity:1; }
+.agent .pbar{ display:none; position:absolute; left:8px; right:8px; top:-6px; height:8px; background:rgba(255,255,255,.85); border-radius:99px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.agent .pbar i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#7CD992,#2BAE8E); }
+.agent.prog .pbar{ display:block; }
+.agent.prog .bub{ bottom:calc(100% + 8px); }
+.agent.over{ filter:drop-shadow(0 0 8px var(--brand)) drop-shadow(0 0 4px var(--brand)); }
+.agent.catch .av svg{ animation:catch .9s cubic-bezier(.3,1.6,.5,1); }
+.wf{ background:#fff; border:2px solid #EEF3F8; border-radius:18px; padding:10px 12px; margin-bottom:9px; }
+.wf .wh{ font-size:15px; display:flex; gap:6px; align-items:center; } .wf .wh small{ margin-left:auto; color:var(--sub); font-size:11.5px; }
+.chainl{ display:flex; flex-wrap:wrap; align-items:center; gap:3px; margin:6px 0 2px; font-size:12.5px; }
+.chainl span{ background:#F5F8FB; border-radius:999px; padding:2px 8px; }
+.chainl i{ font-style:normal; color:#A9B7C4; font-weight:900; }
+.wf .row .btn{ font-size:12.5px; padding:6px 11px; }
+.job{ border-radius:14px; background:#FFF8EC; border:2px solid #F6DDBD; padding:8px 10px; margin-bottom:7px; font-size:13px; animation:land .4s cubic-bezier(.3,1.6,.5,1); }
+.job.done{ background:#EFFAF2; border-color:#BFE8CB; }
+.job b{ font-size:14px; } .job .st{ float:right; font-weight:800; color:var(--brand); } .job.done .st{ color:#2BAE8E; }
+.dots{ display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+.dots span{ font-size:12px; padding:2px 7px; border-radius:999px; background:#fff; border:2px solid #EEE; opacity:.55; }
+.dots span.d{ opacity:1; border-color:#BFE8CB; } .dots span.c{ opacity:1; border-color:var(--brand); animation:bob2 .5s ease-in-out infinite alternate; }
+@keyframes bob2{ to{ transform:translateY(-3px) } }
+.flows{ margin-top:10px; display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:800; }
+.flows .btn{ text-align:left; font-size:12.5px; border-radius:12px; }
+
+@media (prefers-reduced-motion:reduce){ *,*:before,*:after{ animation:none!important; transition:none!important } }
+</style>
+</head>
+<body>
+<div class="sea"></div><div class="sun"></div>
+<div class="cloud" style="animation-duration:70s">☁️</div><div class="cloud" style="top:22vh;font-size:44px;animation-duration:95s;animation-delay:-40s">☁️</div>
+<div class="wrap">
+<header>
+  <h1>🏝️ 決策島<small>把檔案或文字丟上島 → 島民舉手搶單 → 交給對的人，複製指令貼進 Claude 就開工</small></h1>
+  <a href="team/">👥 看團隊介紹</a>
+</header>
+
+<nav class="tabs"><button class="on" data-view="island">🏝️ 決策島</button><button data-view="office">🏢 辦公室</button></nav>
+<div id="v-island">
+<div class="grid">
+  <!-- 碼頭 -->
+  <section class="panel sticky">
+    <h2>⛵ 投遞碼頭</h2>
+    <div class="drop" id="drop" tabindex="0"><b>📦</b>把檔案拖到這裡<br>或點一下選檔、Ctrl+V 貼上</div>
+    <input type="file" id="file" multiple hidden>
+    <textarea id="txt" rows="3" placeholder="或直接打字：例如「幫我把這段做成輪播」「這支影片要上字幕」" style="margin-top:10px"></textarea>
+    <div class="row"><button class="btn org" id="addTxt">丟上島 ⏎</button><button class="btn ghost" id="clr">清空包裹</button></div>
+    <div class="tray" id="tray"></div>
+    <div class="rec" id="rec"></div>
+  </section>
+
+  <!-- 島 -->
+  <section>
+    <div class="island" id="island">
+      <div class="isl-h" id="islh">點包裹，島上適合的人會舉手；把包裹拖到任何人身上就交給他</div>
+      <div class="villages" id="villages"></div>
+    </div>
+  </section>
+
+  <!-- 派工單 -->
+  <section class="panel sticky">
+    <h2>📋 派工單 <span class="n" id="qn"></span></h2>
+    <div class="qtools">
+      <button class="btn org" id="qAll">📋 複製全部待辦</button>
+      <button class="btn ghost" id="qDone">清掉已完成</button>
+    </div>
+    <div id="queue"></div>
+  </section>
+</div>
+</div>
+<div id="v-office" hidden>
+  <div class="ogrid">
+    <aside class="panel">
+      <h2>🏭 產線 <span class="n">做完自動交給下一站</span></h2>
+      <div id="flows"></div>
+      <h2 style="margin-top:16px">⏱️ 進行中 <span class="n" id="jn"></span></h2>
+      <div id="jobs"></div>
+    </aside>
+    <section class="panel">
+      <div class="otools"><span>從斜上方看整間辦公室：點人交辦，也能把檔案拖到人身上；有人做完會抱著 📦 走去交給下一站</span>
+        <button class="btn ghost" data-z="-1">－</button><button class="btn ghost" data-z="0">適中</button><button class="btn ghost" data-z="1">＋</button></div>
+      <div id="viewport"><div id="sizer"><div id="stage"></div></div></div>
+    </section>
+  </div>
+</div>
+</div>
+
+<div id="ov"><div class="card" id="card"></div></div>
+<div id="toast"></div>
+
+<script>
+const DATA = {"version": "2026-12-08", "owner": "Dex 生活投資", "note": "AI 團隊角色註冊表。決策島讀這份檔：把資料拖到角色上，就用 dispatch 範本組出指令交給 Claude。accepts＝能接的資料類型；confirm=true 代表動到錢、投票或對外發送，執行前一定要 Dex 再按一次確認。", "departments": [{"id": "content", "name": "內容創作部", "emoji": "✍️", "color": "#F28C38", "desc": "把觀念變成 IG、短影音、簡報、電子書"}, {"id": "video", "name": "影音製作部", "emoji": "🎬", "color": "#E5484D", "desc": "剪片、上字幕、做動畫、錄諮詢"}, {"id": "community", "name": "社群經營部", "emoji": "🏫", "color": "#4A90E2", "desc": "Skool 社群、課程、私訊、諮詢、電子報"}, {"id": "web", "name": "網站工具部", "emoji": "🧰", "color": "#2BAE8E", "desc": "互動網頁工具、官網上架、版本備份"}, {"id": "trading", "name": "交易部", "emoji": "📈", "color": "#7C5CE0", "desc": "三家交易所的機器人與操盤策略"}, {"id": "gift", "name": "股東紀念品部", "emoji": "🎁", "color": "#D4A017", "desc": "股東會電子投票與紀念品條碼"}, {"id": "ops", "name": "行政營運部", "emoji": "🗂️", "color": "#5B6B7F", "desc": "早報、待辦、收工、檔案整理、學習紀錄"}], "roles": [{"id": "team", "command": "/team", "dept": "content", "emoji": "🧭", "name": "創意總監", "title": "派工指揮官", "mission": "聽完任務自動判斷該交給誰：策略、文案、分鏡、hashtag、趨勢、品牌語氣檢查六個子角色，需要成品時再叫執行技能。", "accepts": ["任務描述", "文字"], "outputs": ["分工計畫", "內容方向"], "triggers": ["幫我規劃內容", "這個主題怎麼做"], "dispatch": "/team {內容}", "confirm": false, "intro": "我是團隊的大腦，先聽懂你要什麼，再決定該派誰上場。", "abilities": ["拆解任務：判斷這件事要策略、文案、視覺還是排程", "五種角色切換：策略羅盤、文案魔法師、視覺腳本師、社群推手、趨勢雷達", "需要成品時自動轉派給 IG、輪播、電子書、諮詢等執行角色", "品牌守門：所有產出對齊 Dex 語氣與定位紅線"], "howto": ["/team 下週想推 ETF 配息，幫我排一週內容", "/team 這篇貼文幫我檢查語氣"], "notes": ["不確定該找誰時，先丟給創意總監就對了"], "no": 1, "png": "角色介紹/01_創意總監.png"}, {"id": "ig", "command": "/ig", "dept": "content", "emoji": "📱", "name": "IG 策略師", "title": "社群成長顧問", "mission": "帳號健診、選題、發文節奏、hook 公式與 hashtag，負責「為什麼發、發什麼」。", "accepts": ["IG 截圖", "數據", "文字"], "outputs": ["選題清單", "貼文文案", "健診報告"], "triggers": ["IG 怎麼經營", "幫我想選題"], "dispatch": "/ig {內容}", "confirm": false, "intro": "我負責讓 IG 帳號長大：Bio、精選動態、文案、Reels 鉤子都歸我管。", "abilities": ["帳號健檢：Bio、Highlights 架構、已知問題逐項檢查", "寫 IG 文案：專業＋白話＋一點跳痛，圖上字精簡", "Reels 前 3 秒鉤子公式與 Hashtag 組合", "依重要程度排出帳號策略優先順序"], "howto": ["/ig 幫我寫一篇高利活存的貼文文案", "/ig 我的 Bio 要不要改"], "notes": ["IG 有登入牆抓不到，學口吻需要 Dex 提供範例貼文"], "no": 2, "png": "角色介紹/02_IG 策略師.png"}, {"id": "ig-carousel", "command": "/ig-carousel", "dept": "content", "emoji": "🖼️", "name": "輪播圖設計師", "title": "IG 輪播產圖", "mission": "把文案或電子書章節做成 5–12 張品牌風格的 IG 輪播 PNG，做完自動傳 Telegram 預覽。", "accepts": ["文案", "電子書章節", ".md", ".txt", "Notion 頁"], "outputs": ["PNG 輪播圖", "貼文文案"], "triggers": ["生成 IG 圖文", "做輪播"], "dispatch": "/ig-carousel {內容}", "confirm": false, "intro": "把一段文案變成 5～12 張能直接上傳的輪播圖，是我的專長。", "abilities": ["分析文案、自動規劃每一張投影片的架構", "產出品牌風格 PNG（封面、內容頁、結尾 CTA）", "電子書模式：直接從 Notion 電子書章節擷取內容做圖", "做完主動傳 Telegram 給 Dex 預覽"], "howto": ["/ig-carousel 把這段文案做成輪播：…", "把電子書第二章做成 IG 圖文"], "notes": ["封面素圖每次上網重找，不重複用舊圖"], "no": 3, "png": "角色介紹/03_輪播圖設計師.png"}, {"id": "shorts", "command": "/shorts", "dept": "content", "emoji": "🎞️", "name": "短影音腳本師", "title": "Reels / Shorts 腳本", "mission": "用「生活找股票、股票當笑點」的職業病格式，寫幽默可複製的短影音腳本。", "accepts": ["主題", "文字", "生活照片"], "outputs": ["分鏡腳本", "口白"], "triggers": ["寫 Reels 腳本", "短影音"], "dispatch": "/shorts {內容}", "confirm": false, "intro": "幽默又能一直複製的短影音腳本，交給我。招牌是「職業病」系列。", "abilities": ["招牌格式「職業病」：從生活找股票、股票當笑點，18～22 秒", "其他可複製格式：出門前養了幾間公司、假裝普通人破功", "7 個前 3 秒 HOOK 模板＋POV 視角庫", "產出分鏡、口白、字幕與拍攝提示"], "howto": ["/shorts 職業病系列，這次主題是便利商店", "/shorts 幫我想 5 個梗"], "notes": ["好笑但不誇大，投資觀念要正確"], "no": 4, "png": "角色介紹/04_短影音腳本師.png"}, {"id": "ppt", "command": "/ppt", "dept": "content", "emoji": "📊", "name": "簡報設計師", "title": "Canva 講稿簡報", "mission": "把課程內容做成 Canva 深藍產線風講稿，附各頁圖庫關鍵字表。", "accepts": ["課程內容", ".md", ".txt", "Notion 頁"], "outputs": ["Canva 簡報", "圖庫關鍵字表"], "triggers": ["做簡報", "講稿"], "dispatch": "/ppt {內容}", "confirm": false, "intro": "課程內容丟給我，我在 Canva 做出深藍產線風的講稿簡報。", "abilities": ["套固定品牌字體與深藍產線視覺，一次生成整份簡報", "依課程段落拆頁、精簡成講稿重點", "附上「各頁圖庫關鍵字表」方便手動補圖", "生成前先修審核視窗的錯字"], "howto": ["/ppt 把這堂高利活存課做成簡報"], "notes": ["Canva API 不能直接塞圖，圖片要 Dex 手動拖"], "no": 5, "png": "角色介紹/05_簡報設計師.png"}, {"id": "ebook", "command": "/ebook", "dept": "content", "emoji": "📖", "name": "電子書總編", "title": "《帝國防守》顧問", "mission": "電子書六章架構的內容優化、語氣修正與上架行銷。", "accepts": ["章節內容", ".md", ".docx", "Notion 頁"], "outputs": ["修訂稿", "行銷建議"], "triggers": ["電子書", "改章節"], "dispatch": "/ebook {內容}", "confirm": false, "intro": "我是《帝國防守》電子書總編，熟悉六章架構，負責內容優化與上架行銷。", "abilities": ["掌握六章架構與各章對應的產線站別", "潤飾章節：符合 Dex 語氣、手機閱讀優先", "撰寫銷售頁文案與核心賣點", "追蹤各章製作進度與待處理事項"], "howto": ["/ebook 第三章幫我順一下", "/ebook 寫一版銷售頁"], "notes": ["不碰報酬數字承諾，守定位紅線"], "no": 6, "png": "角色介紹/06_電子書總編.png"}, {"id": "autocut", "command": "/AutoCut", "dept": "video", "emoji": "✂️", "name": "剪輯師", "title": "自動剪片＋字幕", "mission": "去靜音、上字幕、修錯字、插動畫和配樂，交給剪輯台讓 Dex 審片，核可才出成片。", "accepts": [".mp4", ".mov", ".mkv", "錄影檔"], "outputs": ["成片 MP4", "字幕 SRT", "剪輯台連結"], "triggers": ["剪片", "上字幕", "審片"], "dispatch": "/AutoCut {檔案路徑}", "confirm": false, "intro": "影片丟給我，剪掉廢話、上好字幕，再交給你在剪輯台審片。", "abilities": ["語音辨識、修錯字、拆長句、字幕節奏，一條龍處理", "自動去靜音，停頓保留 1.2 秒維持真實感", "剪輯台：看得到剪的過程，可手動調、倍速審片", "毛玻璃字幕、FX 特效軌（放大／馬賽克／框選）", "插入動畫、低音量配樂、AI B-roll 輔助"], "howto": ["/AutoCut 剪這支：C:\\…\\影片.mp4", "幫這支 Skool 直播重排版面上字幕"], "notes": ["成片一律放 Autocut\\成片完成區", "核可預覽後才正式輸出"], "no": 7, "png": "角色介紹/07_剪輯師.png"}, {"id": "recording", "command": "/recording", "dept": "video", "emoji": "🎙️", "name": "諮詢書記", "title": "錄影 → 會議紀錄", "mission": "讀一對一諮詢的逐字稿，照 Elaine 版型寫成 Notion「IG 諮詢資料」會議紀錄。", "accepts": ["逐字稿", ".txt", ".srt", "錄影 session 資料夾"], "outputs": ["Notion 會議紀錄"], "triggers": ["整理諮詢", "會議紀錄"], "dispatch": "/recording {對象}", "confirm": false, "intro": "諮詢時我負責錄影跟做筆記，結束後把重點整理進 Notion。", "abilities": ["雙音軌錄影：自己與對方聲音分開，加錄螢幕", "自動清音：濾嗡嗡聲、降噪、音量拉齊、回音抑制", "Whisper 產生雙人逐字稿", "照固定版型寫進 Notion「IG 諮詢資料」"], "howto": ["雙擊 Recording.bat 開錄", "/recording 小明"], "notes": ["開錄前先跑裝置檢查，避免對方沒聲音"], "no": 8, "png": "角色介紹/08_諮詢書記.png"}, {"id": "animation", "command": "hyperframes / gsap / motion-design", "dept": "video", "emoji": "✨", "name": "動畫特效工坊", "title": "剪輯師的後援（10 個工具技能）", "mission": "HyperFrames×3、GSAP×5、motion-design：做數字跳動、圖表、片頭片尾、轉場等動畫，通常由剪輯師呼叫，不用單獨找它。", "accepts": ["動畫需求", "數字", "圖表資料"], "outputs": ["動畫 MP4", "透明疊加素材"], "triggers": ["做動畫", "片頭", "數字動畫"], "dispatch": "請用 hyperframes 做這段動畫：{內容}", "confirm": false, "intro": "需要會動的畫面就找我，數字跳動、圖表、標題動畫都做得出來。", "abilities": ["HyperFrames：用 HTML 做影片、片頭、字卡、圖表", "GSAP：時間軸、緩動、捲動動畫", "motion-design：動態設計原則與節奏", "已有 30 款動畫可直接套進 AutoCut"], "howto": ["幫這段話做一個數字跳動動畫", "做一個 5 秒片頭"], "notes": ["動畫是輔助，不取代露臉"], "no": 9, "png": "角色介紹/09_動畫特效工坊.png"}, {"id": "skool", "command": "/skool", "dept": "community", "emoji": "🏛️", "name": "社群變現顧問", "title": "Skool 群長軍師", "mission": "用「一個商品、一個漏斗、一種內容」把關社群經營；每週直播 agenda、預告貼文、封面圖。", "accepts": ["直播主題", "社群問題", "文字"], "outputs": ["直播 agenda", "預告貼文", "封面 PNG"], "triggers": ["Skool", "直播預告"], "dispatch": "/skool {內容}", "confirm": false, "intro": "Skool 社群的經營顧問，從定位、漏斗到每週直播預告都能幫忙。", "abilities": ["用「三個一」框架檢查：一個商品、一個漏斗、一種內容", "變現漏斗設計：IG → 免費社群 → 付費方案", "課程文字寫成短、白話、半條列的節奏", "每週日直播預告：議程、300 字內貼文、封面圖"], "howto": ["/skool 幫我準備這週日的直播預告", "/skool 定價要不要調"], "notes": ["不鼓勵一開始就多商品、多格式"], "no": 10, "png": "角色介紹/10_社群變現顧問.png"}, {"id": "coursebuilder", "command": "/coursebuilder", "dept": "community", "emoji": "🏗️", "name": "課程管理員", "title": "Skool 教室 × Notion 同步", "mission": "把 Skool 教室同步到 Notion（資料庫＋課程目錄），也幫忙檢查、整理課程；改 Skool 前每一項都先問。", "accepts": ["課程修改需求", "Skool 連結"], "outputs": ["Notion 課程目錄", "課程盤點清單"], "triggers": ["同步 Skool 教室", "維護課程"], "dispatch": "/coursebuilder {內容}", "confirm": true, "intro": "我管 Skool 教室，也負責把整個教室同步到 Notion 當素材庫。", "abilities": ["把 169 個單元同步到 Notion「Skool教室」資料庫", "建立課程目錄：15 門課、小節、單元一層層分頁", "原文照搬，影片連結、Skool 原頁連結一併附上", "盤點教室問題：空頁、缺影片、解鎖等級"], "howto": ["/coursebuilder 同步", "/coursebuilder 列出還沒做素材的單元"], "notes": ["改 Skool 上任何東西都要 Dex 逐項確認"], "no": 11, "png": "角色介紹/11_課程管理員.png"}, {"id": "message", "command": "/Message", "dept": "community", "emoji": "💬", "name": "私訊導流員", "title": "新成員破冰私訊", "mission": "看新成員入群兩題問卷，跑適合度紅綠燈，產出可直接貼的破冰私訊，導向免費一對一諮詢。", "accepts": ["入群問卷", "截圖", "文字"], "outputs": ["私訊草稿", "適合度判斷"], "triggers": ["新成員", "幫我回私訊"], "dispatch": "/Message {內容}", "confirm": false, "intro": "新成員入群後，我幫你判斷該怎麼聊，並寫好可以直接貼的私訊。", "abilities": ["讀入群兩題問卷，分型投資狀況", "適合度紅綠燈：痛點急、有資產、老手卡關、互動熱絡", "產出三種情境私訊：適合約談、再養一下、先當朋友", "降低門檻不逼單，需要時把棒子交給諮詢秘書"], "howto": ["/Message Q1：不知道怎麼開始 Q2：有存款沒投資"], "notes": ["私訊由 Dex 本人送出"], "no": 12, "png": "角色介紹/12_私訊導流員.png"}, {"id": "consult", "command": "/consult", "dept": "community", "emoji": "🩺", "name": "諮詢秘書", "title": "財務諮詢 × 電子書素材", "mission": "記錄每次粉絲財務諮詢進 Notion 資料庫，並萃取共同痛點當電子書與內容素材。", "accepts": ["諮詢筆記", "文字", "截圖"], "outputs": ["Notion 諮詢紀錄", "痛點彙整"], "triggers": ["記錄諮詢", "諮詢素材"], "dispatch": "/consult {內容}", "confirm": false, "intro": "一對一諮詢的秘書，記錄每場諮詢，再把它變成電子書素材。", "abilities": ["引導填寫諮詢資料並存進 Notion 資料庫", "即時生成電子書素材", "彙整多場諮詢，產出市場洞察報告", "寫諮詢前的暖身信"], "howto": ["/consult 新增一筆", "/consult warmup 小美"], "notes": ["個資保密，素材去識別化"], "no": 13, "png": "角色介紹/13_諮詢秘書.png"}, {"id": "convertkit", "command": "/convertkit", "dept": "community", "emoji": "📨", "name": "電子報經理", "title": "Kit 名單經營", "mission": "經營 1,350 人 Kit 名單：依 Form 分群、寫信草稿、導流 Skool。只寫草稿，寄送由 Dex 自己按。", "accepts": ["名單 Excel", ".csv", "信件主題"], "outputs": ["電子報草稿", "分群建議"], "triggers": ["電子報", "Kit"], "dispatch": "/convertkit {內容}", "confirm": true, "intro": "Kit 電子報名單歸我經營：分群、分批、寫信，把讀者導向 Skool。", "abilities": ["依 Kit 的 Form 欄分群名單", "規劃分批寄送，看開信率決定下一批", "寫電子報草稿（反詐騙五原則）", "追蹤開信、點擊等數據"], "howto": ["/convertkit 幫我寫下一封給 2025 名單的信"], "notes": ["只寫草稿，一律由 Dex 自己在 Kit 後台送出", "冷名單不要短時間大量寄"], "no": 14, "png": "角色介紹/14_電子報經理.png"}, {"id": "html", "command": "/html", "dept": "web", "emoji": "🧮", "name": "互動工具工程師", "title": "HTML 工具", "mission": "把流程或計算做成學員能自己玩的單檔網頁工具（手機優先、可存進度、附風險警語）。", "accepts": ["Excel", ".xlsx", ".csv", "計算邏輯", "文字"], "outputs": ["HTML 工具"], "triggers": ["做一個工具", "計算器"], "dispatch": "/html {內容}", "confirm": false, "intro": "把一個流程或計算做成學員能自己玩的互動網頁，就是我的工作。", "abilities": ["單一 HTML 檔：手機優先、資料存在瀏覽器", "計算器、壓力測試、回測器、比較表都做過", "微互動動態設計，操作有回饋", "內建風險警示與智財聲明"], "howto": ["/html 做一個緊急預備金計算器"], "notes": ["學員用走藍白，Dex 自用走深色", "不碰報酬數字承諾"], "no": 15, "png": "角色介紹/15_互動工具工程師.png"}, {"id": "gitpage", "command": "/gitpage", "dept": "web", "emoji": "🌐", "name": "官網上架員", "title": "GitHub Pages", "mission": "把 HTML 工具上架到 dexlifeinvest.github.io，建 repo、推送、確認網址真的打得開。", "accepts": [".html"], "outputs": ["官網網址"], "triggers": ["上架", "放到官網"], "dispatch": "/gitpage {檔案路徑}", "confirm": true, "intro": "做好的網頁交給我，我把它放上官網，讓大家點連結就能用。", "abilities": ["上架到 dexlifeinvest.github.io", "首頁、工具頁、私人頁網址管理", "推送後自動驗證是否真的上線", "維護目前已上架清單"], "howto": ["/gitpage 把 etf 比較器上架"], "notes": ["上架等於公開，執行前要 Dex 確認"], "no": 16, "png": "角色介紹/16_官網上架員.png"}, {"id": "git", "command": "/git", "dept": "web", "emoji": "💾", "name": "版本管理員", "title": "推上 GitHub", "mission": "把設定與技能的改動 commit 並推上 GitHub 備份。", "accepts": ["資料夾"], "outputs": ["commit 紀錄"], "triggers": ["推上 GitHub", "備份"], "dispatch": "/git", "confirm": true, "intro": "我負責存檔備份：把改動推上 GitHub，隨時找得回來。", "abilities": ["檢查改了哪些檔案", "自動寫繁體中文 commit 訊息", "推送並回報最新紀錄"], "howto": ["/git", "/git 今天改了 AutoCut 字幕"], "notes": ["不做強制推送、不碰敏感檔"], "no": 17, "png": "角色介紹/17_版本管理員.png"}, {"id": "trader", "command": "/trader", "dept": "trading", "emoji": "🎛️", "name": "交易總調度", "title": "一鍵啟動機器人", "mission": "啟動 Aster 機器人，啟動前先對帳確認沒有裸倉。", "accepts": ["啟動指令"], "outputs": ["機器人狀態"], "triggers": ["開啟 trader", "啟動機器人"], "dispatch": "/trader", "confirm": true, "intro": "交易機器人的總開關，一聲令下把沒在跑的 bot 叫起來。", "abilities": ["防重複：先檢查哪些 bot 已經在跑", "只啟動沒在跑的 bot，脫離終端獨立運作", "讀日誌確認上線、再確認不重複", "也負責關閉 bot"], "howto": ["/trader", "關掉 trader"], "notes": ["動到真錢，執行前要確認"], "no": 18, "png": "角色介紹/18_交易總調度.png"}, {"id": "aster", "command": "/Aster", "dept": "trading", "emoji": "⚡", "name": "動能操盤手", "title": "AsterDEX", "mission": "MSS＋VSA＋OB 三重確認的動能策略，每筆風險 0.5%–1%，止損鐵律。", "accepts": ["行情截圖", "K 線", "文字"], "outputs": ["交易分析", "機器人執行"], "triggers": ["Aster", "動能分析"], "dispatch": "/Aster {內容}", "confirm": true, "intro": "AsterDEX 的動能操盤手，紀律第一，止損是鐵律。", "abilities": ["三重確認進場：結構轉換、量價、訂單區塊", "ADX 濾網：只在趨勢盤出手", "單筆風險 0.5%～1%、日虧損熔斷", "原生止損止盈單，不留裸倉"], "howto": ["/Aster"], "notes": ["打指令就直接啟動 bot", "事件日期一律先查官網"], "no": 19, "png": "角色介紹/19_動能操盤手.png"}, {"id": "okx", "command": "/OKX", "dept": "trading", "emoji": "🏦", "name": "OKX 交易員", "title": "OKX 永續合約", "mission": "OKX BTC 永續合約 1H 趨勢策略機器人（目前帳戶已出金、暫停中）。", "accepts": ["啟動指令"], "outputs": ["機器人執行"], "triggers": ["OKX"], "dispatch": "/OKX", "confirm": true, "intro": "OKX 永續合約交易員，1 小時框架穩穩做。", "abilities": ["EMA 順排＋RSI＋ATR 進場", "每筆 1% 風險、交易所原生止損", "模擬盤／實盤切換", "查真實持倉，修正狀態不同步"], "howto": ["/OKX", "OKX 現在有倉位嗎"], "notes": ["禁止提款或劃撥外部資金"], "no": 20, "png": "角色介紹/20_OKX 交易員.png"}, {"id": "vote", "command": "/vote", "dept": "gift", "emoji": "🗳️", "name": "投票專員", "title": "股東會電子投票", "mission": "操控 TDCC 股東e服務，承認事項全部贊成、董事平均分配，憑證腳本自動選擇。", "accepts": ["啟動指令"], "outputs": ["投票完成清單"], "triggers": ["股東投票", "繼續投票"], "dispatch": "/vote", "confirm": true, "intro": "股東會電子投票交給我，幾百家公司一家一家投完。", "abilities": ["自動啟動憑證選擇腳本", "登入 TDCC 股東e服務", "承認事項全部贊成、董事選舉平均分配", "回報進度，斷線後從未投票處接續"], "howto": ["/vote", "繼續投票"], "notes": ["投票不可撤回，開始前要 Dex 確認"], "no": 21, "png": "角色介紹/21_投票專員.png"}, {"id": "votph", "command": "/votph", "dept": "gift", "emoji": "🏷️", "name": "條碼截圖專員", "title": "紀念品條碼", "mission": "對已投票清單逐筆查詢，截下標題、戶名、三條碼與投票時間，存進 votph 資料夾。", "accepts": ["啟動指令"], "outputs": ["條碼截圖 PNG"], "triggers": ["紀念品條碼", "截圖條碼"], "dispatch": "/votph", "confirm": false, "intro": "投完票後，我把每家紀念品條碼截圖存好，領紀念品不用慌。", "abilities": ["篩選已投票清單逐筆查詢", "截圖範圍：公司標題、戶名、三組條碼、投票時間", "依「代號_日期」自動命名存檔", "自動翻頁，最後彙總筆數"], "howto": ["/votph"], "notes": ["截圖存在 votph 資料夾"], "no": 22, "png": "角色介紹/22_條碼截圖專員.png"}, {"id": "morning", "command": "/morning", "dept": "ops", "emoji": "🌅", "name": "晨報秘書", "title": "早晨日報", "mission": "彙整今天的 Google Calendar 行程與 Notion 任務，產出一份早晨日報。", "accepts": ["啟動指令"], "outputs": ["早晨日報"], "triggers": ["早安", "今天行程"], "dispatch": "/morning", "confirm": false, "intro": "每天早上幫你看今天要幹嘛：行程、待辦、機器人狀況一次報告。", "abilities": ["讀 Google 行事曆今日行程", "讀 Notion 昨日完成與今日待辦", "交易機器人快況", "整理成一份早晨日報"], "howto": ["/morning", "早安日報"], "notes": ["不讀 Gmail"], "no": 23, "png": "角色介紹/23_晨報秘書.png"}, {"id": "dailynotion", "command": "/dailynotion", "dept": "ops", "emoji": "📋", "name": "待辦管家", "title": "Notion 每日代辦", "mission": "把對話中完成和新增的事項更新到 Notion「每日代辦事項」，補一行更新紀錄。", "accepts": ["待辦清單", "文字"], "outputs": ["Notion 待辦更新"], "triggers": ["更新待辦"], "dispatch": "/dailynotion", "confirm": false, "intro": "我是待辦管家，把今天做完的、還沒做的，整理回 Notion。", "abilities": ["讀取每日代辦頁現況", "從對話抓出完成事項與新待辦", "更新機器人狀態表", "寫一行更新紀錄"], "howto": ["/dailynotion"], "notes": ["只改每日代辦那一頁"], "no": 24, "png": "角色介紹/24_待辦管家.png"}, {"id": "end", "command": "/end", "dept": "ops", "emoji": "🌙", "name": "收工主管", "title": "結束工作流程", "mission": "收工時依序跑 /git 備份與 /dailynotion 更新待辦。", "accepts": ["啟動指令"], "outputs": ["收工報告"], "triggers": ["收工", "今天結束了"], "dispatch": "/end", "confirm": false, "intro": "收工時叫我，存檔、備份、寫待辦，一次幫你收乾淨。", "abilities": ["先推上 GitHub", "再更新 Notion 每日代辦", "最後一行總結回報"], "howto": ["/end", "收工"], "notes": ["沒有改動時會跳過 GitHub"], "no": 25, "png": "角色介紹/25_收工主管.png"}, {"id": "org", "command": "/org", "dept": "ops", "emoji": "🧹", "name": "檔案整理員", "title": "下載／桌面分類", "mission": "依副檔名把雜亂資料夾分類成圖片、影片、文件、安裝檔等子資料夾。", "accepts": ["資料夾"], "outputs": ["分類好的資料夾"], "triggers": ["整理檔案", "清理下載"], "dispatch": "/org {資料夾路徑}", "confirm": false, "intro": "桌面或下載資料夾亂了，我幫你依類型分好，方便你一眼清理。", "abilities": ["依副檔名建立分類資料夾", "圖片、影片、文件、安裝檔、壓縮檔等自動歸位", "先回報現況再動手", "只搬不刪"], "howto": ["/org 整理下載", "整理桌面"], "notes": ["不會刪任何檔案，刪不刪由 Dex 決定"], "no": 26, "png": "角色介紹/26_檔案整理員.png"}, {"id": "journal", "command": "/journal", "dept": "ops", "emoji": "📓", "name": "學習日記教練", "title": "每日反思", "mission": "用 5 個問題引導回顧當天，產出 Markdown 日記並追蹤待辦。", "accepts": ["文字"], "outputs": ["學習日記"], "triggers": ["寫日記", "學習紀錄"], "dispatch": "/journal", "confirm": false, "intro": "每天用五個問題陪你回顧，把學到的東西變成日記。", "abilities": ["五題引導回顧當天學習", "自動產生 Markdown 日記", "追蹤待辦，隔天提醒沒完成的事"], "howto": ["/journal", "寫日記"], "notes": ["適合睡前花五分鐘"], "no": 27, "png": "角色介紹/27_學習日記教練.png"}, {"id": "skill-creator", "command": "/skill-creator", "dept": "ops", "emoji": "🎓", "name": "技能培訓師", "title": "建立／優化技能", "mission": "把重複流程做成新技能，或改良現有技能的觸發與效果。", "accepts": ["流程描述", "現有技能"], "outputs": ["新技能檔"], "triggers": ["做成 skill", "優化技能"], "dispatch": "/skill-creator {內容}", "confirm": false, "intro": "想把重複做的事變成新技能，找我就對了，新角色都是我培訓的。", "abilities": ["從零建立新技能", "修改、優化現有技能", "測試技能表現、調整觸發描述"], "howto": ["幫我把這個流程做成技能"], "notes": ["新增技能後記得同步 roles.json"], "no": 28, "png": "角色介紹/28_技能培訓師.png"}], "workflows": [{"id": "ig-video", "name": "IG 影音產線", "emoji": "🎥", "steps": ["ig", "shorts", "autocut", "animation"], "desc": "選題文案 → 短影音腳本 → 剪片上字幕 → 補動畫"}, {"id": "ig-post", "name": "IG 圖文產線", "emoji": "🖼️", "steps": ["team", "ig", "ig-carousel"], "desc": "內容規劃 → IG 文案 → 輪播出圖"}, {"id": "consult", "name": "諮詢產線", "emoji": "🎙️", "steps": ["message", "recording", "consult", "ebook"], "desc": "私訊約談 → 錄影逐字稿 → 諮詢素材 → 寫進電子書"}, {"id": "course", "name": "課程產線", "emoji": "🏫", "steps": ["skool", "ppt", "coursebuilder"], "desc": "課程／直播規劃 → 講稿簡報 → 教室維護同步"}, {"id": "tool", "name": "工具上架產線", "emoji": "🧰", "steps": ["html", "gitpage", "git"], "desc": "做互動工具 → 上架官網 → 備份"}, {"id": "newsletter", "name": "電子報產線", "emoji": "📮", "steps": ["ig", "convertkit"], "desc": "選題 → 電子報草稿（Dex 自己寄）"}, {"id": "gift", "name": "股東會產線", "emoji": "🎁", "steps": ["vote", "votph"], "desc": "電子投票 → 紀念品條碼截圖"}, {"id": "day", "name": "一日營運", "emoji": "🗓️", "steps": ["morning", "trader", "dailynotion", "end"], "desc": "晨報 → 啟動機器人 → 更新待辦 → 收工"}]};
+const AV = {"team": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#F28C38\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE1CC\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#3B2A20\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <ellipse cx=\"96\" cy=\"40\" rx=\"56\" ry=\"20\" fill=\"#F28C38\"/><circle cx=\"96\" cy=\"22\" r=\"6\" fill=\"#F28C38\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#F28C38\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🧭</text></g>\n</svg>", "ig": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <path d=\"M38 96 Q34 150 58 152 L142 152 Q166 150 162 96 Z\" fill=\"#A0522D\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#F28C38\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FBD5B8\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#A0522D\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  \n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#F28C38\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">📱</text></g>\n</svg>", "ig-carousel": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#F28C38\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#F6C9A6\"/>\n  <circle cx=\"100\" cy=\"28\" r=\"20\" fill=\"#4A6FA5\"/><path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#4A6FA5\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g transform=\"translate(150,40) rotate(35)\"><rect x=\"-6\" y=\"-30\" width=\"12\" height=\"52\" rx=\"3\" fill=\"#FFC83D\"/><path d=\"M-6 22 L0 34 L6 22 Z\" fill=\"#F6C9A6\"/><rect x=\"-6\" y=\"-34\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#FF8FB1\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#F28C38\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🖼️</text></g>\n</svg>", "shorts": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#F28C38\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE8D6\"/>\n  <path d=\"M40 96 L44 50 L60 62 L70 30 L86 52 L100 22 L114 52 L130 30 L140 62 L156 50 L160 96 Q148 70 100 66 Q52 70 40 96 Z\" fill=\"#6B4226\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <path d=\"M46 66 Q50 26 100 26 Q150 26 154 66 Z\" fill=\"#F28C38\"/><path d=\"M100 62 L176 62 Q176 74 150 74 L100 70 Z\" fill=\"#F28C38\" opacity=\".85\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#F28C38\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🎞️</text></g>\n</svg>", "ppt": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <path d=\"M40 92 Q36 175 62 182 L138 182 Q164 175 160 92 Z\" fill=\"#D9A066\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#F28C38\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE1CC\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#D9A066\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g fill=\"none\" stroke=\"#2B3A4C\" stroke-width=\"4\"><circle cx=\"78\" cy=\"104\" r=\"15\"/><circle cx=\"122\" cy=\"104\" r=\"15\"/><path d=\"M93 104 L107 104\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#F28C38\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">📊</text></g>\n</svg>", "ebook": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <circle cx=\"46\" cy=\"100\" r=\"17\" fill=\"#C85A54\"/><circle cx=\"154\" cy=\"100\" r=\"17\" fill=\"#C85A54\"/><circle cx=\"42\" cy=\"126\" r=\"17\" fill=\"#C85A54\"/><circle cx=\"158\" cy=\"126\" r=\"17\" fill=\"#C85A54\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#F28C38\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FBD5B8\"/>\n  <circle cx=\"56\" cy=\"62\" r=\"18\" fill=\"#C85A54\"/><circle cx=\"76\" cy=\"44\" r=\"18\" fill=\"#C85A54\"/><circle cx=\"100\" cy=\"38\" r=\"18\" fill=\"#C85A54\"/><circle cx=\"124\" cy=\"44\" r=\"18\" fill=\"#C85A54\"/><circle cx=\"144\" cy=\"62\" r=\"18\" fill=\"#C85A54\"/><circle cx=\"154\" cy=\"84\" r=\"18\" fill=\"#C85A54\"/><circle cx=\"46\" cy=\"84\" r=\"18\" fill=\"#C85A54\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g fill=\"none\" stroke=\"#2B3A4C\" stroke-width=\"4\"><circle cx=\"78\" cy=\"104\" r=\"15\"/><circle cx=\"122\" cy=\"104\" r=\"15\"/><path d=\"M93 104 L107 104\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#F28C38\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">📖</text></g>\n</svg>", "autocut": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#E5484D\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#F6C9A6\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#2E2E3A\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <ellipse cx=\"96\" cy=\"40\" rx=\"56\" ry=\"20\" fill=\"#E5484D\"/><circle cx=\"96\" cy=\"22\" r=\"6\" fill=\"#E5484D\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#E5484D\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">✂️</text></g>\n</svg>", "recording": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <path d=\"M38 96 Q34 150 58 152 L142 152 Q166 150 162 96 Z\" fill=\"#7A4E9E\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#E5484D\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE8D6\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#7A4E9E\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g fill=\"none\" stroke=\"#2B3A4C\" stroke-width=\"7\" stroke-linecap=\"round\"><path d=\"M40 100 Q40 30 100 30 Q160 30 160 100\"/></g><rect x=\"30\" y=\"92\" width=\"18\" height=\"30\" rx=\"8\" fill=\"#E5484D\"/><rect x=\"152\" y=\"92\" width=\"18\" height=\"30\" rx=\"8\" fill=\"#E5484D\"/><path d=\"M40 120 Q48 146 78 146\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"80\" cy=\"146\" r=\"6\" fill=\"#2B3A4C\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#E5484D\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🎙️</text></g>\n</svg>", "animation": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <ellipse cx=\"34\" cy=\"122\" rx=\"18\" ry=\"30\" fill=\"#3B2A20\"/><ellipse cx=\"166\" cy=\"122\" rx=\"18\" ry=\"30\" fill=\"#3B2A20\"/><circle cx=\"44\" cy=\"96\" r=\"7\" fill=\"#FF8FB1\"/><circle cx=\"156\" cy=\"96\" r=\"7\" fill=\"#FF8FB1\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#E5484D\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE1CC\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#3B2A20\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <path d=\"M150 22 L156 36 L171 37 L159 47 L163 62 L150 54 L137 62 L141 47 L129 37 L144 36 Z\" fill=\"#FFD23F\" stroke=\"#F2A900\" stroke-width=\"2\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#E5484D\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">✨</text></g>\n</svg>", "skool": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#4A90E2\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FBD5B8\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#A0522D\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g fill=\"none\" stroke=\"#2B3A4C\" stroke-width=\"4\"><circle cx=\"78\" cy=\"104\" r=\"15\"/><circle cx=\"122\" cy=\"104\" r=\"15\"/><path d=\"M93 104 L107 104\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#4A90E2\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🏛️</text></g>\n</svg>", "coursebuilder": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#4A90E2\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#F6C9A6\"/>\n  <path d=\"M40 96 L44 50 L60 62 L70 30 L86 52 L100 22 L114 52 L130 30 L140 62 L156 50 L160 96 Q148 70 100 66 Q52 70 40 96 Z\" fill=\"#4A6FA5\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <path d=\"M44 70 Q46 22 100 22 Q154 22 156 70 Z\" fill=\"#FFC83D\"/><rect x=\"36\" y=\"64\" width=\"128\" height=\"12\" rx=\"6\" fill=\"#F2A900\"/><rect x=\"94\" y=\"22\" width=\"12\" height=\"44\" rx=\"5\" fill=\"#F2A900\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#4A90E2\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🏗️</text></g>\n</svg>", "message": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <ellipse cx=\"34\" cy=\"122\" rx=\"18\" ry=\"30\" fill=\"#6B4226\"/><ellipse cx=\"166\" cy=\"122\" rx=\"18\" ry=\"30\" fill=\"#6B4226\"/><circle cx=\"44\" cy=\"96\" r=\"7\" fill=\"#FF8FB1\"/><circle cx=\"156\" cy=\"96\" r=\"7\" fill=\"#FF8FB1\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#4A90E2\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE8D6\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#6B4226\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g transform=\"translate(136,44)\"><path d=\"M0 0 L-22 -14 L-22 14 Z M0 0 L22 -14 L22 14 Z\" fill=\"#FF6F91\"/><circle r=\"7\" fill=\"#FF8FB1\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#4A90E2\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">💬</text></g>\n</svg>", "consult": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <path d=\"M40 92 Q36 175 62 182 L138 182 Q164 175 160 92 Z\" fill=\"#D9A066\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#4A90E2\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE1CC\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#D9A066\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g fill=\"none\" stroke=\"#2B3A4C\" stroke-width=\"7\" stroke-linecap=\"round\"><path d=\"M40 100 Q40 30 100 30 Q160 30 160 100\"/></g><rect x=\"30\" y=\"92\" width=\"18\" height=\"30\" rx=\"8\" fill=\"#4A90E2\"/><rect x=\"152\" y=\"92\" width=\"18\" height=\"30\" rx=\"8\" fill=\"#4A90E2\"/><path d=\"M40 120 Q48 146 78 146\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"80\" cy=\"146\" r=\"6\" fill=\"#2B3A4C\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#4A90E2\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🩺</text></g>\n</svg>", "convertkit": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#4A90E2\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FBD5B8\"/>\n  <circle cx=\"100\" cy=\"28\" r=\"20\" fill=\"#C85A54\"/><path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#C85A54\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  \n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#4A90E2\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">📨</text></g>\n</svg>", "html": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <circle cx=\"46\" cy=\"100\" r=\"17\" fill=\"#2E2E3A\"/><circle cx=\"154\" cy=\"100\" r=\"17\" fill=\"#2E2E3A\"/><circle cx=\"42\" cy=\"126\" r=\"17\" fill=\"#2E2E3A\"/><circle cx=\"158\" cy=\"126\" r=\"17\" fill=\"#2E2E3A\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#2BAE8E\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#F6C9A6\"/>\n  <circle cx=\"56\" cy=\"62\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"76\" cy=\"44\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"100\" cy=\"38\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"124\" cy=\"44\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"144\" cy=\"62\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"154\" cy=\"84\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"46\" cy=\"84\" r=\"18\" fill=\"#2E2E3A\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g fill=\"none\" stroke=\"#2B3A4C\" stroke-width=\"4\"><circle cx=\"78\" cy=\"104\" r=\"15\"/><circle cx=\"122\" cy=\"104\" r=\"15\"/><path d=\"M93 104 L107 104\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#2BAE8E\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🧮</text></g>\n</svg>", "gitpage": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#2BAE8E\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE8D6\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#7A4E9E\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <path d=\"M46 66 Q50 26 100 26 Q150 26 154 66 Z\" fill=\"#2BAE8E\"/><path d=\"M100 62 L176 62 Q176 74 150 74 L100 70 Z\" fill=\"#2BAE8E\" opacity=\".85\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#2BAE8E\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🌐</text></g>\n</svg>", "git": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#2BAE8E\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE1CC\"/>\n  <path d=\"M40 96 L44 50 L60 62 L70 30 L86 52 L100 22 L114 52 L130 30 L140 62 L156 50 L160 96 Q148 70 100 66 Q52 70 40 96 Z\" fill=\"#3B2A20\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g fill=\"none\" stroke=\"#2B3A4C\" stroke-width=\"4\"><circle cx=\"78\" cy=\"104\" r=\"15\"/><circle cx=\"122\" cy=\"104\" r=\"15\"/><path d=\"M93 104 L107 104\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#2BAE8E\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">💾</text></g>\n</svg>", "trader": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#7C5CE0\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FBD5B8\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#A0522D\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g fill=\"none\" stroke=\"#2B3A4C\" stroke-width=\"7\" stroke-linecap=\"round\"><path d=\"M40 100 Q40 30 100 30 Q160 30 160 100\"/></g><rect x=\"30\" y=\"92\" width=\"18\" height=\"30\" rx=\"8\" fill=\"#7C5CE0\"/><rect x=\"152\" y=\"92\" width=\"18\" height=\"30\" rx=\"8\" fill=\"#7C5CE0\"/><path d=\"M40 120 Q48 146 78 146\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\"/><circle cx=\"80\" cy=\"146\" r=\"6\" fill=\"#2B3A4C\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#7C5CE0\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🎛️</text></g>\n</svg>", "aster": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#7C5CE0\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#F6C9A6\"/>\n  <path d=\"M40 96 L44 50 L60 62 L70 30 L86 52 L100 22 L114 52 L130 30 L140 62 L156 50 L160 96 Q148 70 100 66 Q52 70 40 96 Z\" fill=\"#4A6FA5\"/>\n  \n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g><rect x=\"60\" y=\"92\" width=\"34\" height=\"22\" rx=\"9\" fill=\"#1F2937\"/><rect x=\"106\" y=\"92\" width=\"34\" height=\"22\" rx=\"9\" fill=\"#1F2937\"/><path d=\"M94 100 L106 100\" stroke=\"#1F2937\" stroke-width=\"4\"/><path d=\"M66 97 L76 97\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".7\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#7C5CE0\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">⚡</text></g>\n</svg>", "okx": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#7C5CE0\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE8D6\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#6B4226\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g fill=\"none\" stroke=\"#2B3A4C\" stroke-width=\"4\"><circle cx=\"78\" cy=\"104\" r=\"15\"/><circle cx=\"122\" cy=\"104\" r=\"15\"/><path d=\"M93 104 L107 104\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#7C5CE0\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🏦</text></g>\n</svg>", "vote": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#D4A017\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE1CC\"/>\n  <circle cx=\"100\" cy=\"28\" r=\"20\" fill=\"#D9A066\"/><path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#D9A066\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g transform=\"translate(136,44)\"><path d=\"M0 0 L-22 -14 L-22 14 Z M0 0 L22 -14 L22 14 Z\" fill=\"#FF6F91\"/><circle r=\"7\" fill=\"#FF8FB1\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#D4A017\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🗳️</text></g>\n</svg>", "votph": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <ellipse cx=\"34\" cy=\"122\" rx=\"18\" ry=\"30\" fill=\"#C85A54\"/><ellipse cx=\"166\" cy=\"122\" rx=\"18\" ry=\"30\" fill=\"#C85A54\"/><circle cx=\"44\" cy=\"96\" r=\"7\" fill=\"#FF8FB1\"/><circle cx=\"156\" cy=\"96\" r=\"7\" fill=\"#FF8FB1\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#D4A017\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FBD5B8\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#C85A54\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  \n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#D4A017\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🏷️</text></g>\n</svg>", "morning": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <circle cx=\"46\" cy=\"100\" r=\"17\" fill=\"#2E2E3A\"/><circle cx=\"154\" cy=\"100\" r=\"17\" fill=\"#2E2E3A\"/><circle cx=\"42\" cy=\"126\" r=\"17\" fill=\"#2E2E3A\"/><circle cx=\"158\" cy=\"126\" r=\"17\" fill=\"#2E2E3A\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#5B6B7F\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#F6C9A6\"/>\n  <circle cx=\"56\" cy=\"62\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"76\" cy=\"44\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"100\" cy=\"38\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"124\" cy=\"44\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"144\" cy=\"62\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"154\" cy=\"84\" r=\"18\" fill=\"#2E2E3A\"/><circle cx=\"46\" cy=\"84\" r=\"18\" fill=\"#2E2E3A\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g transform=\"translate(152,34)\"><circle r=\"14\" fill=\"#FFD23F\"/><rect x=\"-2.5\" y=\"-26\" width=\"5\" height=\"9\" rx=\"2\" fill=\"#FFB400\" transform=\"rotate(0)\"/><rect x=\"-2.5\" y=\"-26\" width=\"5\" height=\"9\" rx=\"2\" fill=\"#FFB400\" transform=\"rotate(45)\"/><rect x=\"-2.5\" y=\"-26\" width=\"5\" height=\"9\" rx=\"2\" fill=\"#FFB400\" transform=\"rotate(90)\"/><rect x=\"-2.5\" y=\"-26\" width=\"5\" height=\"9\" rx=\"2\" fill=\"#FFB400\" transform=\"rotate(135)\"/><rect x=\"-2.5\" y=\"-26\" width=\"5\" height=\"9\" rx=\"2\" fill=\"#FFB400\" transform=\"rotate(180)\"/><rect x=\"-2.5\" y=\"-26\" width=\"5\" height=\"9\" rx=\"2\" fill=\"#FFB400\" transform=\"rotate(225)\"/><rect x=\"-2.5\" y=\"-26\" width=\"5\" height=\"9\" rx=\"2\" fill=\"#FFB400\" transform=\"rotate(270)\"/><rect x=\"-2.5\" y=\"-26\" width=\"5\" height=\"9\" rx=\"2\" fill=\"#FFB400\" transform=\"rotate(315)\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#5B6B7F\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🌅</text></g>\n</svg>", "dailynotion": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <path d=\"M38 96 Q34 150 58 152 L142 152 Q166 150 162 96 Z\" fill=\"#7A4E9E\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#5B6B7F\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE8D6\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#7A4E9E\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g transform=\"translate(150,40) rotate(35)\"><rect x=\"-6\" y=\"-30\" width=\"12\" height=\"52\" rx=\"3\" fill=\"#FFC83D\"/><path d=\"M-6 22 L0 34 L6 22 Z\" fill=\"#F6C9A6\"/><rect x=\"-6\" y=\"-34\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#FF8FB1\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#5B6B7F\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">📋</text></g>\n</svg>", "end": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#5B6B7F\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE1CC\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#3B2A20\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <path d=\"M42 70 Q60 10 132 18 Q172 30 178 70 Z\" fill=\"#5B6BD6\"/><circle cx=\"182\" cy=\"74\" r=\"10\" fill=\"#fff\"/><rect x=\"38\" y=\"62\" width=\"124\" height=\"14\" rx=\"7\" fill=\"#fff\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#5B6B7F\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🌙</text></g>\n</svg>", "org": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#5B6B7F\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FBD5B8\"/>\n  <circle cx=\"100\" cy=\"28\" r=\"20\" fill=\"#A0522D\"/><path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#A0522D\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <g transform=\"translate(136,44)\"><path d=\"M0 0 L-22 -14 L-22 14 Z M0 0 L22 -14 L22 14 Z\" fill=\"#FF6F91\"/><circle r=\"7\" fill=\"#FF8FB1\"/></g>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#5B6B7F\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🧹</text></g>\n</svg>", "journal": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <path d=\"M40 92 Q36 175 62 182 L138 182 Q164 175 160 92 Z\" fill=\"#4A6FA5\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#5B6B7F\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#F6C9A6\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#4A6FA5\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  \n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#5B6B7F\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">📓</text></g>\n</svg>", "skill-creator": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  <circle cx=\"46\" cy=\"100\" r=\"17\" fill=\"#6B4226\"/><circle cx=\"154\" cy=\"100\" r=\"17\" fill=\"#6B4226\"/><circle cx=\"42\" cy=\"126\" r=\"17\" fill=\"#6B4226\"/><circle cx=\"158\" cy=\"126\" r=\"17\" fill=\"#6B4226\"/>\n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#5B6B7F\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE8D6\"/>\n  <circle cx=\"56\" cy=\"62\" r=\"18\" fill=\"#6B4226\"/><circle cx=\"76\" cy=\"44\" r=\"18\" fill=\"#6B4226\"/><circle cx=\"100\" cy=\"38\" r=\"18\" fill=\"#6B4226\"/><circle cx=\"124\" cy=\"44\" r=\"18\" fill=\"#6B4226\"/><circle cx=\"144\" cy=\"62\" r=\"18\" fill=\"#6B4226\"/><circle cx=\"154\" cy=\"84\" r=\"18\" fill=\"#6B4226\"/><circle cx=\"46\" cy=\"84\" r=\"18\" fill=\"#6B4226\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  <path d=\"M100 8 L168 32 L100 56 L32 32 Z\" fill=\"#2B3A4C\"/><rect x=\"62\" y=\"34\" width=\"76\" height=\"22\" rx=\"4\" fill=\"#2B3A4C\"/><path d=\"M160 34 L160 64\" stroke=\"#FFD23F\" stroke-width=\"4\"/><circle cx=\"160\" cy=\"66\" r=\"5\" fill=\"#FFD23F\"/>\n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#5B6B7F\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">🎓</text></g>\n</svg>", "__boss": "<svg viewBox=\"0 0 200 230\" class=\"chibi\" xmlns=\"http://www.w3.org/2000/svg\">\n  <ellipse cx=\"100\" cy=\"222\" rx=\"62\" ry=\"7\" fill=\"#000\" opacity=\".07\"/>\n  \n  <path d=\"M52 220 Q50 166 100 160 Q150 166 148 220 Z\" fill=\"#2B3A4C\"/>\n  <path d=\"M84 162 L100 180 L116 162 Z\" fill=\"#fff\"/>\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"#FFE8D6\"/>\n  <path d=\"M40 98 Q38 30 100 30 Q162 30 160 98 Q150 66 124 62 Q112 78 92 66 Q70 64 54 76 Q46 86 40 98 Z\" fill=\"#6B4226\"/>\n  <g class=\"eyes\"><ellipse cx=\"78\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><ellipse cx=\"122\" cy=\"106\" rx=\"8\" ry=\"10\" fill=\"#2B3A4C\"/><circle cx=\"81\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"125\" cy=\"102\" r=\"3.2\" fill=\"#fff\"/></g>\n  <ellipse cx=\"66\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/><ellipse cx=\"134\" cy=\"126\" rx=\"11\" ry=\"6.5\" fill=\"#FF9AA2\" opacity=\".55\"/>\n  <path class=\"mouth\" d=\"M90 128 Q100 138 110 128\" stroke=\"#2B3A4C\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>\n  \n  <g class=\"badge\" transform=\"translate(150,186)\"><circle r=\"27\" fill=\"#fff\" stroke=\"#2B3A4C\" stroke-width=\"4\"/>\n    <text y=\"11\" text-anchor=\"middle\" font-size=\"30\">👑</text></g>\n</svg>"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const roles = DATA.roles, byId = Object.fromEntries(roles.map(r => [r.id, r]));
+const dept = Object.fromEntries(DATA.departments.map(d => [d.id, d]));
+const colorOf = r => dept[r.dept].color;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- 配對規則：副檔名、檔案類型、關鍵字 ----------
+const KW = {
+  team:['規劃','企劃','內容方向','排程','怎麼做'], ig:['ig','instagram','選題','hashtag','bio','貼文','觸及'],
+  'ig-carousel':['輪播','圖文','carousel','做成圖'], shorts:['reels','短影音','shorts','腳本','梗'],
+  ppt:['簡報','講稿','canva','投影片'], ebook:['電子書','章節','帝國防守'],
+  autocut:['剪片','剪輯','字幕','影片','審片','去靜音','直播錄影'], recording:['錄影','逐字稿','會議紀錄','諮詢紀錄'],
+  animation:['動畫','片頭','特效','字卡','數字跳動'], skool:['skool','直播','社群','定價','預告'],
+  coursebuilder:['教室','課程','單元','classroom','同步'], message:['私訊','問卷','新成員','入群'],
+  consult:['諮詢','財務狀況','暖身信'], convertkit:['電子報','kit','名單','訂閱','開信率'],
+  html:['計算器','工具','互動','網頁','回測','儀表板'], gitpage:['上架','官網','github pages','網址'],
+  git:['github','備份','commit','推上'], trader:['機器人','bot','trader','啟動交易'],
+  aster:['aster','動能','k線','行情'], okx:['okx','永續','合約'], vote:['投票','股東會'], votph:['條碼','紀念品'],
+  morning:['早安','行程','日報'], dailynotion:['待辦','代辦','notion'], end:['收工','結束了'],
+  org:['整理','下載資料夾','桌面','分類'], journal:['日記','反思','學習紀錄'], 'skill-creator':['技能','skill','做成流程','自動化流程'],
+};
+const FAM = { video:['mp4','mov','mkv','avi','webm'], image:['png','jpg','jpeg','webp','gif','heic'], sheet:['xlsx','xls','csv'],
+  text:['txt','md','srt','json','docx'], web:['html','htm'] };
+const famOf = ext => Object.keys(FAM).find(k => FAM[k].includes(ext)) || '';
+
+function score(r, p) {
+  let s = 0;
+  const acc = r.accepts.map(a => a.toLowerCase());
+  const hay = (p.kind === 'text' ? p.text : p.name + ' ' + (p.text || '')).toLowerCase();
+  if (p.ext) {
+    if (acc.includes('.' + p.ext)) s += 14;
+    const f = famOf(p.ext);
+    if (f === 'video' && acc.some(a => a.includes('錄影') || a === '.mp4')) s += 6;
+    if (f === 'image' && acc.some(a => a.includes('截圖') || a.includes('照片') || a.includes('k 線'))) s += 5;
+    if (f === 'sheet' && acc.some(a => a.includes('excel') || a.includes('名單'))) s += 6;
+    if (f === 'text' && acc.some(a => ['文字','文案','逐字稿','章節內容','課程內容'].some(k => a.includes(k)))) s += 2;
+  }
+  r.triggers.forEach(t => { if (hay.includes(t.toLowerCase())) s += 8; });
+  (KW[r.id] || []).forEach(k => { if (hay.includes(k)) s += 4; });
+  if (p.kind === 'text' && acc.includes('文字')) s += 1;
+  if (p.kind === 'text' && r.id === 'team') s += 1.5;   // 不知道給誰時，創意總監墊底
+  return s;
+}
+const ranked = p => roles.map(r => ({ r, s: score(r, p) })).filter(x => x.s >= 2).sort((a, b) => b.s - a.s).slice(0, 4);
+
+// ---------- 島民 ----------
+$('#villages').innerHTML = DATA.departments.map(d => `
+  <div class="vil" style="--c:${d.color}"><div class="flag">${d.emoji} ${esc(d.name)}</div>
+  <div class="chars">${roles.filter(r => r.dept === d.id).map(r => `
+    <div class="ch" data-id="${r.id}" style="--c:${d.color};--d:${-(r.no * .37 % 3).toFixed(2)}s" title="${esc(r.title)}｜把包裹拖給我">
+      <span class="medal"></span>${r.confirm ? '<span class="lk">🔒</span>' : ''}
+      <div class="av">${AV[r.id]}</div><div class="nm">${esc(r.name)}</div></div>`).join('')}</div></div>`).join('');
+
+// ---------- 包裹 ----------
+let pkgs = [], sel = null, seq = 0;
+const human = n => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+const ICON = { video:'🎬', image:'🖼️', sheet:'📊', text:'📄', web:'🌐' };
+function addPkg(p) { p.id = ++seq; pkgs.unshift(p); select(p.id); burstAt($('#drop'), ['📦', '✨'], 10); }
+async function addFiles(list) {
+  for (const f of list) {
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    const p = { kind:'file', name:f.name, size:f.size, ext: f.name.includes('.') ? ext : '' };
+    if (['txt','md','srt','csv','json'].includes(ext) && f.size < 60000) { try { p.text = await f.text(); } catch (e) {} }
+    addPkg(p);
+  }
+}
+function addText(t) { t = t.trim(); if (!t) return; addPkg({ kind:'text', name: t.slice(0, 28) + (t.length > 28 ? '…' : ''), text:t, ext:'' }); }
+function select(id) { sel = id; renderTray(); highlight(); }
+
+function renderTray() {
+  $('#tray').innerHTML = pkgs.length ? pkgs.map(p => `
+    <div class="pkg ${p.id === sel ? 'sel' : ''}" draggable="true" data-p="${p.id}">
+      <span class="ic">${p.kind === 'text' ? '💬' : (ICON[famOf(p.ext)] || '📦')}</span>
+      <div class="t"><b>${esc(p.name)}</b><span>${p.kind === 'text' ? p.text.length + ' 字' : (p.ext ? '.' + p.ext + '・' : '') + human(p.size)}</span></div>
+      <button class="x" data-del="${p.id}" title="移除">✕</button></div>`).join('')
+    : '<div class="empty">碼頭空空的，丟點東西上來吧 🌊</div>';
+}
+function highlight() {
+  document.querySelectorAll('.ch').forEach(c => { c.classList.remove('hit', 'dim'); c.querySelector('.medal').textContent = ''; });
+  const p = pkgs.find(x => x.id === sel);
+  if (!p) { $('#rec').innerHTML = ''; $('#islh').textContent = '點包裹，島上適合的人會舉手；把包裹拖到任何人身上就交給他'; return; }
+  const top = ranked(p), medals = ['🥇', '🥈', '🥉', '🙋'];
+  top.forEach((x, i) => { const c = document.querySelector(`.ch[data-id="${x.r.id}"]`); c.classList.add('hit'); c.querySelector('.medal').textContent = medals[i]; });
+  if (top.length) document.querySelectorAll('.ch:not(.hit)').forEach(c => c.classList.add('dim'));
+  $('#islh').textContent = top.length ? `「${p.name}」有 ${top.length} 位島民舉手搶單！也可以拖給其他人` : '這包沒人主動舉手，直接拖給你想交辦的人吧';
+  $('#rec').innerHTML = top.length ? `<h3>🙋 推薦交給</h3>` + top.map((x, i) => `
+    <div class="rc" data-give="${x.r.id}" style="--c:${colorOf(x.r)}"><span class="md">${medals[i]}</span><span class="e">${x.r.emoji}</span>
+      <div><b>${esc(x.r.name)}</b><span>${esc(x.r.title)}</span></div><span class="go">交給他 →</span></div>`).join('') : '';
+}
+
+$('#tray').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (d) { pkgs = pkgs.filter(p => p.id !== +d.dataset.del); if (sel === +d.dataset.del) sel = pkgs[0]?.id ?? null; renderTray(); highlight(); return; }
+  const p = e.target.closest('.pkg'); if (p) select(+p.dataset.p);
+});
+$('#tray').addEventListener('dragstart', e => { const p = e.target.closest('.pkg'); if (!p) return; e.dataTransfer.setData('application/x-pkg', p.dataset.p); e.dataTransfer.effectAllowed = 'copy'; select(+p.dataset.p); });
+$('#rec').addEventListener('click', e => { const g = e.target.closest('[data-give]'); if (g) assign(g.dataset.give, pkgs.find(p => p.id === sel)); });
+$('#clr').onclick = () => { pkgs = []; sel = null; renderTray(); highlight(); };
+$('#addTxt').onclick = () => { addText($('#txt').value); $('#txt').value = ''; };
+$('#txt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#addTxt').click(); } });
+
+// 碼頭：拖放、選檔、貼上
+const drop = $('#drop');
+drop.onclick = () => $('#file').click();
+$('#file').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, () => drop.classList.remove('over')));
+drop.addEventListener('drop', e => { e.preventDefault(); takeDrop(e.dataTransfer); });
+function takeDrop(dt) {
+  if (dt.files && dt.files.length) { addFiles([...dt.files]); return true; }
+  const t = dt.getData('text/plain'); if (t) { addText(t); return true; }
+  return false;
+}
+document.addEventListener('paste', e => {
+  if (e.target.closest('textarea, input')) return;
+  const dt = e.clipboardData; if (!dt) return;
+  if (dt.files.length) addFiles([...dt.files]); else addText(dt.getData('text/plain'));
+});
+// 整頁都能丟（丟到島民以外的地方 = 丟上碼頭）
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { if (!e.target.closest('.ch, .drop')) { e.preventDefault(); takeDrop(e.dataTransfer); } });
+
+// 島民：接包裹
+const isl = $('#villages');
+isl.addEventListener('dragover', e => { const c = e.target.closest('.ch'); if (!c) return; e.preventDefault(); c.classList.add('over'); });
+isl.addEventListener('dragleave', e => { const c = e.target.closest('.ch'); if (c && !c.contains(e.relatedTarget)) c.classList.remove('over'); });
+isl.addEventListener('drop', async e => {
+  const c = e.target.closest('.ch'); if (!c) return; e.preventDefault(); c.classList.remove('over');
+  const pid = e.dataTransfer.getData('application/x-pkg');
+  if (pid) return assign(c.dataset.id, pkgs.find(p => p.id === +pid));
+  const before = seq;
+  if (e.dataTransfer.files.length) await addFiles([...e.dataTransfer.files]); else addText(e.dataTransfer.getData('text/plain'));
+  if (seq > before) assign(c.dataset.id, pkgs.find(p => p.id === seq));
+});
+isl.addEventListener('click', e => { const c = e.target.closest('.ch'); if (c) assign(c.dataset.id, pkgs.find(p => p.id === sel)); });
+
+// ---------- 組指令 ----------
+function payloadOf(p) {
+  if (!p) return '';
+  if (p.kind === 'text') return p.text.length > 3000 ? p.text.slice(0, 3000) + '…（下略）' : p.text;
+  let s = `「${p.name}」（請在 Dex AI agent、桌面、下載資料夾用檔名找這個檔）`;
+  if (p.text) s += `\n檔案內容：\n${p.text.length > 2500 ? p.text.slice(0, 2500) + '…（下略）' : p.text}`;
+  return s;
+}
+function buildCmd(r, p) {
+  const pay = payloadOf(p);
+  if (/\{[^}]*\}/.test(r.dispatch)) return r.dispatch.replace(/\{[^}]*\}/, pay || '（在這裡補上內容）');
+  return pay ? `${r.dispatch}\n補充：${pay}` : r.dispatch;
+}
+
+let cur = null;
+function assign(id, p) {
+  const r = byId[id], c = document.querySelector(view === 'office' ? `.agent[data-id="${id}"]` : `.ch[data-id="${id}"]`);
+  c.classList.remove('catch'); void c.offsetWidth; c.classList.add('catch');
+  burstAt(c, [r.emoji, '📦', '✨'], 12);
+  cur = { r, p };
+  const card = $('#card'); card.style.setProperty('--c', colorOf(r));
+  card.innerHTML = `
+    <div class="bar"><span>${dept[r.dept].emoji} 交辦給 ${esc(r.name)}</span><button data-close aria-label="關閉">✕</button></div>
+    <div class="cin">
+      <div class="hero"><div class="av">${AV[r.id]}${p ? '<span class="box">📦</span>' : ''}</div>
+        <div><h3>${esc(r.name)} 接單！</h3><p>「${esc(r.intro || r.mission)}」</p></div></div>
+      <div class="lab">🧠 他會這樣處理</div>
+      <ul class="does">${(r.abilities || [r.mission]).slice(0, 3).map(a => `<li>${esc(a)}</li>`).join('')}</ul>
+      <div class="lab">📦 收到的資料</div>
+      <div class="inbox">${p ? esc(p.kind === 'text' ? p.text.slice(0, 160) + (p.text.length > 160 ? '…' : '') : p.name + (p.size ? '（' + human(p.size) + '）' : '')) : '（沒有包裹，指令裡自己補內容）'}</div>
+      <div class="lab">⌨️ 交辦指令（可以直接改）</div>
+      <textarea id="cmd">${esc(buildCmd(r, p))}</textarea>
+      <div class="hint">按「複製並派工」→ 貼進 Claude Code 對話框就開工。${(r.notes || []).length ? '⚠️ ' + esc(r.notes[0]) : ''}</div>
+      ${flowsOf(r.id).length ? `<div class="flows">🏭 也可以整條產線一起派：${flowsOf(r.id).map(w => `<button class="btn ghost" data-flow="${w.id}">${w.emoji} ${esc(w.name)}：${w.steps.map(x => esc(byId[x].name)).join(' → ')}</button>`).join('')}</div>` : ''}
+      ${r.confirm ? `<label class="lock"><input type="checkbox" id="ok"> 🔒 這位會動到錢、投票、上架或對外寄送。我確認要交辦，Claude 執行前仍會再問我一次。</label>` : ''}
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button class="btn ghost" data-close>先不要</button>
+        <button class="btn ghost" id="onlyQ" ${r.confirm ? 'disabled' : ''}>只加進派工單</button>
+        <button class="btn org" id="go" ${r.confirm ? 'disabled' : ''}>📋 複製並派工</button>
+      </div>
+    </div>`;
+  $('#ov').classList.add('on');
+  const ok = $('#ok'); if (ok) ok.onchange = () => { $('#go').disabled = $('#onlyQ').disabled = !ok.checked; };
+  $('#go').onclick = () => dispatchNow(true);
+  $('#onlyQ').onclick = () => dispatchNow(false);
+}
+function dispatchNow(copyIt) {
+  const cmd = $('#cmd').value.trim(); if (!cmd) return;
+  const { r, p } = cur;
+  queue.unshift({ id: Date.now(), role: r.id, cmd, pkg: p ? p.name : '', ts: new Date().toLocaleString('zh-TW', { hour12:false }), done:false });
+  saveQ(); renderQ();
+  if (copyIt) copy(cmd, `已複製，貼進 Claude 交給 ${r.name} 🚀`); else toast(`已加進派工單：${r.name}`);
+  runFlow({ id:'single', name: r.name + ' 派工', emoji: r.emoji, steps:[r.id] }, p ? p.name : '');
+  if (p) { pkgs = pkgs.filter(x => x.id !== p.id); sel = pkgs[0]?.id ?? null; renderTray(); highlight(); }
+  closeOv();
+}
+function closeOv() { $('#ov').classList.remove('on'); cur = null; }
+$('#ov').addEventListener('click', e => {
+  if (e.target.id === 'ov' || e.target.closest('[data-close]')) return closeOv();
+  const f = e.target.closest('[data-flow]'); if (f) startFlow(WF.find(w => w.id === f.dataset.flow), cur && cur.p, true);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) closeOv(); });
+
+// ---------- 派工單（存在這台電腦的瀏覽器） ----------
+const QKEY = 'dex_island_queue_v1';
+let queue = []; try { queue = JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch (e) {}
+const saveQ = () => { try { localStorage.setItem(QKEY, JSON.stringify(queue)); } catch (e) {} };   // 不能存就只留在這次分頁
+function renderQ() {
+  const todo = queue.filter(q => !q.done).length;
+  $('#qn').textContent = `待辦 ${todo}／共 ${queue.length}`;
+  $('#queue').innerHTML = queue.length ? queue.map(q => { const r = byId[q.role] || { name:q.role, emoji:'❔', dept:roles[0].dept };
+    return `<div class="qi ${q.done ? 'done' : ''}" style="--c:${dept[r.dept] ? colorOf(r) : '#999'}">
+      <div class="h">${r.emoji} ${esc(r.name)}<span>${esc(q.ts)}</span></div>
+      <div class="cmdline" title="${esc(q.cmd)}">${esc(q.cmd)}</div>
+      <div class="acts"><button data-c="${q.id}" title="複製">📋</button><button data-t="${q.id}" title="標記完成">${q.done ? '↩️' : '✅'}</button><button data-r="${q.id}" title="刪除">🗑</button></div></div>`; }).join('')
+    : '<div class="empty">還沒有派工，交辦後會出現在這裡</div>';
+}
+$('#queue').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = +(b.dataset.c || b.dataset.t || b.dataset.r), q = queue.find(x => x.id === id); if (!q) return;
+  if (b.dataset.c) copy(q.cmd, '已複製這張派工單');
+  if (b.dataset.t) { q.done = !q.done; if (q.done) burstAt(b, ['✅', '🎉'], 10); }
+  if (b.dataset.r) queue = queue.filter(x => x.id !== id);
+  saveQ(); renderQ();
+});
+$('#qAll').onclick = () => {
+  const todo = queue.filter(q => !q.done).reverse(); if (!todo.length) return toast('沒有待辦派工');
+  copy('請依序幫我完成以下交辦，每項做完回報再做下一項：\n\n' + todo.map((q, i) => `${i + 1}. ${q.cmd}`).join('\n\n'), `已複製 ${todo.length} 張派工單`);
+};
+$('#qDone').onclick = () => { queue = queue.filter(q => !q.done); saveQ(); renderQ(); };
+
+// ---------- 小工具 ----------
+let tt;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2600); }
+function copy(t, msg) {
+  const fallback = () => { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast(msg); };
+  navigator.clipboard ? navigator.clipboard.writeText(t).then(() => toast(msg), fallback) : fallback();
+}
+function burstAt(el, chars, n) {
+  if (reduce || !el) return;
+  const b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 3;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('div'); p.className = 'pt'; p.textContent = chars[i % chars.length];
+    p.style.left = x + 'px'; p.style.top = y + 'px'; document.body.appendChild(p);
+    const a = Math.random() * Math.PI * 2, v = 50 + Math.random() * 90;
+    p.animate([{ transform:'translate(-50%,-50%) scale(.4)', opacity:1 },
+      { transform:`translate(calc(-50% + ${Math.cos(a) * v}px), calc(-50% + ${Math.sin(a) * v + 30}px)) scale(1) rotate(${Math.random() * 300}deg)`, opacity:0 }],
+      { duration:700 + Math.random() * 400, easing:'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => p.remove();
+  }
+}
+
+// ================= 🏢 辦公室 =================
+const WF = DATA.workflows || [];
+const flowsOf = id => WF.filter(w => w.steps[0] === id);
+const RW = 230, RH = 310, G = 40, NC = 4, CS = .866, MX = 40, TOP = 170, WH = 92;
+const FW = NC * RW + (NC + 1) * G, FH = 2 * RH + 3 * G;
+const OX = MX + FH * CS, SW = Math.ceil((FW + FH) * CS + 2 * MX), SH = Math.ceil((FW + FH) * .5 + TOP + 70);
+const P = (x, y) => ({ x: OX + (x - y) * CS, y: TOP + (x + y) * .5 });
+const poly = (a, h = 0) => a.map(([x, y]) => { const q = P(x, y); return q.x.toFixed(1) + ',' + (q.y - h).toFixed(1); }).join(' ');
+const wall = (a, b, h0, h1) => { const A = P(...a), B = P(...b); return `${A.x},${A.y - h0} ${B.x},${B.y - h0} ${B.x},${B.y - h1} ${A.x},${A.y - h1}`; };
+const slots = [...DATA.departments.map(d => ({ d })), { boss: true }].map((s, k) => ({ ...s, rx: G + (k % NC) * (RW + G), ry: G + Math.floor(k / NC) * (RH + G) }));
+const XS = [...Array(NC + 1)].map((_, k) => G / 2 + k * (RW + G));
+const rowCY = y => (y < G + RH + G ? G + RH + G / 2 : FH - G / 2);
+const COFFEE = [XS[2], G + RH + G / 2];
+const stage = $('#stage'), agents = {};
+stage.style.width = SW + 'px'; stage.style.height = SH + 'px';
+
+// 地板、牆、窗戶、各部門區塊
+let f = `<svg class="floor" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" xmlns="http://www.w3.org/2000/svg">`;
+f += `<polygon points="${wall([0, 0], [FW, 0], 0, WH)}" fill="#FBF3E6" stroke="#E3D0B2" stroke-width="2"/>`;
+f += `<polygon points="${wall([0, 0], [0, FH], 0, WH)}" fill="#F1E3CB" stroke="#E3D0B2" stroke-width="2"/>`;
+for (let x = 70; x < FW - 80; x += 170) f += `<polygon points="${wall([x, 0], [x + 100, 0], 26, 74)}" fill="#BFE6F7" stroke="#fff" stroke-width="4"/>`;
+for (let y = 70; y < FH - 80; y += 170) f += `<polygon points="${wall([0, y], [0, y + 100], 26, 74)}" fill="#AEDCF0" stroke="#fff" stroke-width="4"/>`;
+f += `<polygon points="${poly([[0, 0], [FW, 0], [FW, FH], [0, FH]])}" fill="#EFE3D0" stroke="#D9C6A8" stroke-width="3"/>`;
+for (let x = 40; x < FW; x += 40) { const a = P(x, 0), b = P(x, FH); f += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#E5D7C1"/>`; }
+for (let y = 40; y < FH; y += 40) { const a = P(0, y), b = P(FW, y); f += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#E5D7C1"/>`; }
+slots.forEach(s => {
+  const c = s.boss ? '#F28C38' : s.d.color, r = [[s.rx, s.ry], [s.rx + RW, s.ry], [s.rx + RW, s.ry + RH], [s.rx, s.ry + RH]];
+  f += `<polygon points="${poly(r)}" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-opacity=".55" stroke-width="3"/>`;
+  f += `<polygon points="${wall([s.rx, s.ry], [s.rx + RW, s.ry], 0, 18)}" fill="${c}" fill-opacity=".6"/>`;
+  f += `<polygon points="${wall([s.rx, s.ry], [s.rx, s.ry + RH], 0, 18)}" fill="${c}" fill-opacity=".42"/>`;
+  if (s.boss) f += `<polygon points="${poly([[s.rx + 40, s.ry + 70], [s.rx + RW - 40, s.ry + 70], [s.rx + RW - 40, s.ry + RH - 50], [s.rx + 40, s.ry + RH - 50]])}" fill="#F7C9A0" fill-opacity=".7"/>`;
+});
+f += '</svg>';
+let html = f;
+const z = (x, y) => Math.round(x + y) + 10;
+const at = (x, y) => { const q = P(x, y); return `left:${q.x}px;top:${q.y}px;z-index:${z(x, y)}`; };
+slots.forEach(s => {
+  const c = s.boss ? '#F28C38' : s.d.color, q = P(s.rx + RW / 2, s.ry);
+  html += `<div class="sign" style="--c:${c};left:${q.x}px;top:${q.y}px;z-index:4">${s.boss ? '👑 Dex 辦公室' : s.d.emoji + ' ' + esc(s.d.name)}</div>`;
+  html += `<div class="deco" style="${at(s.rx + RW - 24, s.ry + 26)}">🪴</div>`;
+});
+const DESK = `<svg viewBox="0 -14 80 74" width="100"><polygon points="2,26 40,44 40,58 2,40" fill="#B98A5E"/><polygon points="40,44 78,26 78,40 40,58" fill="#9C7049"/>
+  <polygon points="40,8 78,26 40,44 2,26" fill="#DDB383"/><polygon points="40,30 54,23 62,27 48,34" fill="#5E6B78"/>
+  <polygon class="scr" points="40,30 48,34 48,22 40,18" fill="#8A97A6"/><circle cx="18" cy="26" r="3.5" fill="#fff"/><circle cx="18" cy="25" r="2.4" fill="#A0522D"/></svg>`;
+function addDesk(x, y, c, name) { return `<div class="desk" data-desk style="--c:${c};${at(x, y)}">${DESK}<div class="tag">${esc(name)}</div></div>`; }
+const layout = [];
+slots.forEach(s => {
+  if (s.boss) {
+    const bx = s.rx + RW / 2, by = s.ry + RH / 2;
+    html += addDesk(bx, by, '#F28C38', 'Dex');
+    layout.push({ id:'boss', home:[bx - 22, by - 22], aisle: bx - 78, c:'#F28C38' });
+    html += `<div class="deco" style="${at(s.rx + 52, s.ry + RH - 70)}">🛋️</div><div class="deco" style="${at(s.rx + RW - 40, s.ry + 60)}">🏆</div>`;
+    return;
+  }
+  roles.filter(r => r.dept === s.d.id).forEach((r, k) => {
+    const dx = s.rx + 70 + (k % 2) * 100, dy = s.ry + 82 + Math.floor(k / 2) * 92;
+    html += addDesk(dx, dy, s.d.color, r.name);
+    layout.push({ id:r.id, home:[dx - 22, dy - 22], aisle: s.rx + 120, c:s.d.color });
+  });
+});
+html += `<div class="deco" style="${at(COFFEE[0] + 16, COFFEE[1] - 16)};font-size:34px">☕</div>`;
+html += layout.map(L => `<div class="agent seated" data-id="${L.id}" style="--c:${L.c}"><div class="body"><div class="bub"></div><div class="pbar"><i></i></div>
+  <div class="av">${L.id === 'boss' ? AV.__boss : AV[L.id]}</div><div class="box">📦</div></div></div>`).join('');
+stage.innerHTML = html;
+const deskEls = [...stage.querySelectorAll('[data-desk]')];
+layout.forEach((L, i) => {
+  const a = { ...L, el: stage.querySelector(`.agent[data-id="${L.id}"]`), desk: deskEls[i], lock: Promise.resolve(), busy: 0, cur: L.aisle };
+  agents[L.id] = a; place(a, ...L.home);
+});
+
+// 移動與動作
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function place(a, x, y) { a.x = x; a.y = y; const q = P(x, y); a.el.style.left = q.x + 'px'; a.el.style.top = q.y + 'px'; a.el.style.zIndex = z(x, y) - 1; }
+function route(from, to, fa, ta) {
+  const c1 = rowCY(from[1]), c2 = rowCY(to[1]), p = [[fa, from[1]], [fa, c1]];
+  if (c1 === c2) p.push([ta, c1]);
+  else { const xc = XS.reduce((b, x) => Math.abs(x - fa) + Math.abs(x - ta) < Math.abs(b - fa) + Math.abs(b - ta) ? x : b); p.push([xc, c1], [xc, c2], [ta, c2]); }
+  p.push([ta, to[1]], to); return p;
+}
+function walk(a, path, speed = 260) {
+  a.el.classList.remove('seated'); a.el.classList.add('walk');
+  if (reduce) { place(a, ...path[path.length - 1]); a.el.classList.remove('walk'); return Promise.resolve(); }
+  return new Promise(res => {
+    let i = 0, last = performance.now();
+    const step = now => {
+      let mv = speed * Math.min(.05, (now - last) / 1000); last = now;
+      while (mv > 0 && i < path.length) {
+        const [tx, ty] = path[i], dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
+        if (d <= mv) { place(a, tx, ty); mv -= d; i++; }
+        else { place(a, a.x + dx / d * mv, a.y + dy / d * mv); a.el.classList.toggle('flip', dx - dy < 0); mv = 0; }
+      }
+      if (i < path.length) requestAnimationFrame(step); else { a.el.classList.remove('walk'); res(); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+function chain(a, fn) { a.busy++; const p = a.lock.then(fn).finally(() => a.busy--); a.lock = p.catch(() => {}); return p; }
+function bubble(a, t, ms = 1800) { const b = a.el.querySelector('.bub'); b.textContent = t; b.classList.add('on'); clearTimeout(a.bt); a.bt = setTimeout(() => b.classList.remove('on'), ms); }
+async function doWork(a, ms) {
+  const bar = a.el.querySelector('.pbar i');
+  a.el.classList.add('working', 'prog'); a.desk.classList.add('on');
+  bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth; bar.style.transition = `width ${ms}ms linear`; bar.style.width = '100%';
+  bubble(a, (byId[a.id] ? byId[a.id].emoji : '👑') + ' 作業中…', ms);
+  await sleep(ms);
+  a.el.classList.remove('working', 'prog'); a.desk.classList.remove('on');
+}
+async function carryTo(a, b) {
+  a.el.classList.add('carry'); bubble(a, '做好了，送過去！', 1400);
+  await walk(a, route([a.x, a.y], [b.aisle, b.home[1] + 12], a.cur, b.aisle));
+  a.cur = b.aisle; a.el.classList.remove('carry');
+  bubble(a, '交給你了 👋', 1500); bubble(b, '📦 收到！', 1500);
+  b.el.classList.remove('catch'); void b.el.offsetWidth; b.el.classList.add('catch');
+  if (view === 'office') burstAt(b.el, ['📦', '✨'], 8);
+}
+async function goHome(a) { await walk(a, route([a.x, a.y], a.home, a.cur, a.aisle)); a.cur = a.aisle; a.el.classList.remove('flip'); a.el.classList.add('seated'); }
+
+// 產線執行
+let jobs = [], jobSeq = 0;
+async function runFlow(wf, label) {
+  const job = { id: ++jobSeq, wf, step: 0, state: '排隊中', label }; jobs.unshift(job); jobs = jobs.slice(0, 8); renderJobs();
+  for (let i = 0; i < wf.steps.length; i++) {
+    const a = agents[wf.steps[i]], nx = agents[wf.steps[i + 1]] || agents.boss;
+    await chain(a, async () => {
+      job.step = i; job.state = '作業中'; renderJobs(); bubble(a, '📦 接單！', 1200); await sleep(900);
+      await doWork(a, 3200 + Math.random() * 1800);
+      job.state = '送件中'; renderJobs();
+      await carryTo(a, nx);
+    });
+    chain(a, () => goHome(a));
+  }
+  job.state = '完成'; job.step = wf.steps.length; renderJobs();
+  bubble(agents.boss, '🎉 收到成品！', 2600);
+  if (view === 'office') burstAt(agents.boss.el, ['🎉', '🎊', '✨', '👑'], 22);
+}
+function renderJobs() {
+  $('#jn').textContent = jobs.length ? `${jobs.filter(j => j.state !== '完成').length} 件進行中` : '';
+  $('#jobs').innerHTML = jobs.length ? jobs.map(j => `<div class="job ${j.state === '完成' ? 'done' : ''}"><span class="st">${j.state === '完成' ? '✅ 完成' : j.state}</span>
+    <b>${j.wf.emoji} ${esc(j.wf.name)}</b>${j.label ? `<div style="color:var(--sub);font-size:12px;margin-top:2px">📦 ${esc(j.label)}</div>` : ''}
+    <div class="dots">${j.wf.steps.map((s, i) => `<span class="${i < j.step ? 'd' : i === j.step && j.state !== '完成' ? 'c' : ''}">${byId[s].emoji} ${esc(byId[s].name)}</span>`).join('')}</div></div>`).join('')
+    : '<div class="empty">還沒有開工，點上面產線的「▶ 看他們跑」試試</div>';
+}
+function flowPrompt(wf, p) {
+  const lock = wf.steps.some(s => byId[s].confirm);
+  return `請依序跑「${wf.name}」，每一站做完先給我看，我說 OK 再交給下一站：\n\n` + wf.steps.map((id, i) => {
+    const r = byId[id], c = i === 0 ? buildCmd(r, p) : (/\{[^}]*\}/.test(r.dispatch) ? r.dispatch.replace(/\{[^}]*\}/, '（用上一站的成果）') : r.dispatch);
+    return `${i + 1}. ${r.name}${r.confirm ? '（🔒 執行前先問我）' : ''}：${c}`;
+  }).join('\n') + (lock ? '\n\n⚠️ 標 🔒 的站會動到錢、投票、上架或寄送，執行前一定要再問我一次。' : '');
+}
+function startFlow(wf, p, copyIt) {
+  if (copyIt) {
+    const lock = wf.steps.filter(s => byId[s].confirm).map(s => byId[s].name);
+    if (lock.length && !confirm(`這條產線有 🔒 需確認的角色：${lock.join('、')}\n確定要派工嗎？（Claude 做到那一站前還會再問你）`)) return;
+    const cmd = flowPrompt(wf, p);
+    queue.unshift({ id: Date.now(), role: wf.steps[0], cmd, pkg: p ? p.name : '', ts: new Date().toLocaleString('zh-TW', { hour12:false }), done:false });
+    saveQ(); renderQ(); copy(cmd, `已複製「${wf.name}」產線指令，貼進 Claude 就開跑 🏭`);
+    if (p) { pkgs = pkgs.filter(x => x.id !== p.id); sel = pkgs[0] ? pkgs[0].id : null; renderTray(); highlight(); }
+    closeOv();
+  }
+  setView('office'); runFlow(wf, p ? p.name : '');
+}
+$('#flows').innerHTML = WF.map(w => `<div class="wf"><div class="wh">${w.emoji} <b>${esc(w.name)}</b>${w.steps.some(s => byId[s].confirm) ? ' 🔒' : ''}<small>${w.steps.length} 站</small></div>
+  <div class="chainl">${w.steps.map(s => `<span>${byId[s].emoji} ${esc(byId[s].name)}</span>`).join('<i>→</i>')}</div>
+  <div style="font-size:12px;color:var(--sub)">${esc(w.desc)}</div>
+  <div class="row"><button class="btn ghost" data-run="${w.id}">▶ 看他們跑</button><button class="btn org" data-flowq="${w.id}">📋 派工</button></div></div>`).join('');
+$('#flows').addEventListener('click', e => {
+  const r = e.target.closest('[data-run]'), q = e.target.closest('[data-flowq]');
+  if (r) runFlow(WF.find(w => w.id === r.dataset.run), '演練');
+  if (q) startFlow(WF.find(w => w.id === q.dataset.flowq), pkgs.find(p => p.id === sel), true);
+});
+renderJobs();
+
+// 點人交辦、拖檔給人
+stage.addEventListener('click', e => {
+  const a = e.target.closest('.agent'); if (!a) return;
+  if (a.dataset.id === 'boss') { bubble(agents.boss, '我是老闆，負責驗收 👑', 2000); return; }
+  assign(a.dataset.id, pkgs.find(p => p.id === sel));
+});
+stage.addEventListener('dragover', e => { const a = e.target.closest('.agent'); if (!a || a.dataset.id === 'boss') return; e.preventDefault(); stage.querySelectorAll('.agent.over').forEach(x => x.classList.remove('over')); a.classList.add('over'); });
+stage.addEventListener('dragleave', e => { const a = e.target.closest('.agent'); if (a && !a.contains(e.relatedTarget)) a.classList.remove('over'); });
+stage.addEventListener('drop', async e => {
+  const a = e.target.closest('.agent'); if (!a || a.dataset.id === 'boss') return; e.preventDefault(); a.classList.remove('over');
+  const before = seq;
+  if (e.dataTransfer.files.length) await addFiles([...e.dataTransfer.files]); else addText(e.dataTransfer.getData('text/plain'));
+  assign(a.dataset.id, seq > before ? pkgs.find(p => p.id === seq) : pkgs.find(p => p.id === sel));
+});
+
+// 分頁與縮放
+let view = 'island', zoom = 1;
+function setView(v) {
+  view = v; $('#v-island').hidden = v !== 'island'; $('#v-office').hidden = v !== 'office';
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  if (v === 'office') fit();
+  try { localStorage.setItem('dex_island_view', v); } catch (e) {}
+}
+function fit() {
+  const vp = $('#viewport'), s = Math.max(.3, (vp.clientWidth - 4) / SW * zoom);
+  stage.style.transform = `scale(${s})`; $('#sizer').style.width = SW * s + 'px'; $('#sizer').style.height = SH * s + 'px';
+  vp.style.height = Math.min(SH * s, innerHeight * .82) + 'px';
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setView(b.dataset.view));
+document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const d = +b.dataset.z; zoom = d ? Math.min(2.2, Math.max(.6, zoom + d * .25)) : 1; fit(); });
+addEventListener('resize', () => view === 'office' && fit());
+try { if (localStorage.getItem('dex_island_view') === 'office') setView('office'); } catch (e) {}
+
+// 平常的小動作：冒泡泡、去倒咖啡
+const idleOnes = () => Object.values(agents).filter(a => !a.busy && a.id !== 'boss');
+if (!reduce) {
+  setInterval(() => {
+    if (view !== 'office' || document.hidden) return;
+    const xs = idleOnes(); if (!xs.length) return; const a = xs[Math.random() * xs.length | 0];
+    const pool = ['💡', '⌨️', '📈', '🤔', '✨', '📝', '🎧', byId[a.id].emoji]; bubble(a, pool[Math.random() * pool.length | 0], 1500);
+  }, 1700);
+  setInterval(() => {
+    if (view !== 'office' || document.hidden) return;
+    const xs = idleOnes(); if (!xs.length) return; const a = xs[Math.random() * xs.length | 0];
+    chain(a, async () => {
+      bubble(a, '去倒杯咖啡 ☕', 1300);
+      await walk(a, route([a.x, a.y], COFFEE, a.cur, COFFEE[0])); a.cur = COFFEE[0];
+      bubble(a, '☕ 呼～', 1500); await sleep(1600); await goHome(a);
+    });
+  }, 11000);
+}
+
+renderTray(); renderQ();
+</script>
+</body>
+</html>
