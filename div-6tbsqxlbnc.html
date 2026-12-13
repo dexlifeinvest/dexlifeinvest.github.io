@@ -110,7 +110,10 @@ input[type=checkbox].pick{width:20px;height:20px;accent-color:var(--accent);curs
 .pi-year .sm{font-size:11px;color:var(--muted);}
 
 /* 總覽數字 */
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px;}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px;}
+.kpi.cost{background:var(--gold-bg);}
+.kpi.cost .v{color:var(--gold);}
+.kpi-note{display:block;font-size:10.5px;color:var(--muted);opacity:.85;}
 .kpi{background:var(--accent-soft);border-radius:12px;padding:13px;text-align:center;}
 .kpi .v{font-size:22px;font-weight:800;color:var(--accent);}
 .kpi .l{font-size:12px;color:var(--muted);margin-top:2px;}
@@ -170,13 +173,38 @@ input[type=checkbox].pick{width:20px;height:20px;accent-color:var(--accent);curs
 .disc .ip{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);}
 
 @media(max-width:720px){
-  .kpis{grid-template-columns:1fr;}
+  .kpis{grid-template-columns:repeat(2,1fr);}
+  .kpi .v{font-size:19px;}
   .cal{grid-template-columns:repeat(2,1fr);}
   header.hero h1{font-size:22px;}
 }
 @media(max-width:420px){
   .cal{grid-template-columns:1fr;}
 }
+
+/* 提示視窗 */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(23,39,60,.38);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .18s;}
+.modal[hidden]{display:none;}
+.modal.show{opacity:1;}
+.md-box{background:var(--card);border-radius:18px;box-shadow:0 18px 50px rgba(23,39,60,.22);
+  width:100%;max-width:420px;padding:24px 22px 20px;text-align:center;
+  transform:translateY(10px) scale(.97);transition:transform .2s cubic-bezier(.22,.9,.3,1);}
+.modal.show .md-box{transform:none;}
+.md-ic{width:56px;height:56px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;}
+.md-ic.ok{background:var(--green-bg);color:var(--green);}
+.md-ic.err{background:var(--red-bg);color:var(--red);}
+.md-t{font-size:18px;font-weight:800;margin-bottom:8px;}
+.md-b{text-align:left;}
+.md-lead{margin:0 0 10px;font-size:14px;text-align:center;}
+.md-list{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto;
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px;}
+.md-list span{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);}
+.md-list span b{color:var(--ink);min-width:62px;}
+.md-list em{font-style:normal;color:var(--accent);font-weight:800;}
+.md-sub{margin:6px 0 0;font-size:12.5px;color:var(--muted);}
+.md-sub.warn{color:var(--gold);}
+.md-ok{width:100%;justify-content:center;margin-top:16px;padding:11px;font-size:15px;}
 
 /* 列印 / PDF */
 @media print{
@@ -198,6 +226,7 @@ input[type=checkbox].pick{width:20px;height:20px;accent-color:var(--accent);curs
   <div class="topbar">
     <button class="btn pri" onclick="saveAll()"><i class="ti ti-device-floppy"></i>儲存</button>
     <button class="btn" id="btnUpdate" onclick="autoUpdate()"><i class="ti ti-cloud-download"></i>自動更新股價</button>
+    <button class="btn" id="btnDiv" onclick="updateDividends()"><i class="ti ti-coin"></i>更新上次配息</button>
     <button class="btn green" onclick="exportPDF()"><i class="ti ti-file-type-pdf"></i>匯出PDF檔</button>
     <button class="btn ghost" onclick="resetAll()"><i class="ti ti-refresh"></i>清空重填</button>
     <span class="tb-div"></span>
@@ -231,7 +260,7 @@ input[type=checkbox].pick{width:20px;height:20px;accent-color:var(--accent);curs
   <!-- 標的清單 -->
   <section class="card" id="watch">
     <div class="sec-title"><i class="ti ti-list-check"></i>標的清單</div>
-    <p class="sec-sub">勾選你持有（或想配置）的標的。<b>類型會自動判斷</b>、<b>除息月與配息月都可以自己輸入</b>（用逗號分隔，例 1,4,7,10）；配息月<b>留空</b>才會自動帶「除息月的隔月」。按上方「自動更新股價」可抓最新收盤價；殖利率為系統推估。下方可自行新增標的；清單<b>可上下捲動</b>，表頭會固定在上面。</p>
+    <p class="sec-sub">勾選你持有（或想配置）的標的。<b>類型會自動判斷</b>、<b>除息月與配息月都可以自己輸入</b>（用逗號分隔，例 1,4,7,10）；配息月<b>留空</b>才會自動帶「除息月的隔月」。按上方「自動更新股價」可抓最新收盤價，「更新上次配息」可抓最近一次除息金額（00927、00923 這類每次落差大的取近 4 次平均）；殖利率為系統推估。下方可自行新增標的；清單<b>可上下捲動</b>，表頭會固定在上面。</p>
     <div class="legend">
       <span><span class="cat market">市值型</span></span>
       <span><span class="cat industry">產業型</span></span>
@@ -273,6 +302,7 @@ input[type=checkbox].pick{width:20px;height:20px;accent-color:var(--accent);curs
       <div class="kpi"><div class="v" id="kpiYear">NT$0</div><div class="l">預估年配息</div></div>
       <div class="kpi"><div class="v" id="kpiMonth">NT$0</div><div class="l">平均每月</div></div>
       <div class="kpi"><div class="v" id="kpiCount">0</div><div class="l">入帳月數 / 年</div></div>
+      <div class="kpi cost"><div class="v" id="kpiCost">NT$0</div><div class="l">預計總成本<span class="kpi-note">目前股價 × 1000 × 張數</span></div></div>
     </div>
   </section>
 
@@ -307,6 +337,16 @@ input[type=checkbox].pick{width:20px;height:20px;accent-color:var(--accent);curs
 
 </div>
 
+<!-- 提示視窗 -->
+<div class="modal" id="modal" hidden onclick="if(event.target===this)closeModal()">
+  <div class="md-box" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
+    <div class="md-ic ok">✓</div>
+    <div class="md-t" id="mdTitle"></div>
+    <div class="md-b"></div>
+    <button class="btn pri md-ok" onclick="closeModal()">知道了</button>
+  </div>
+</div>
+
 <script>
 const KEY='dex_etf_dividend_calendar_v2';
 const SEED='2026-11-14c';   /* 預設標的清單的版本；改清單就更新這個日期，舊存檔會自動補上新標的 */
@@ -330,9 +370,9 @@ const DEFAULTS=[
  /* 00631L 台灣50兩倍槓桿，不配息，列進來對照用，月曆上不會有入帳 */
  {tk:'00631L',nm:'元大台灣50正2',     pick:false, price:31.92,  ex:'',                        div:0,     lots:0, cat:'market'},
  /* 00923 半年配（2、8 月除息），近四次 0.77／0.923／1.71／3.05 落差很大，比照 00927 填近四次平均 1.61 */
- {tk:'00923', nm:'群益台ESG低碳50',   pick:false, price:36.82,  ex:'2,8',                     div:1.61,  lots:0, cat:'market'},
+ {tk:'00923', nm:'群益台ESG低碳50',   pick:false, price:36.82,  ex:'2,8',                     div:1.61,  lots:0, cat:'market', avg:4},
  /* 00927 每次配息落差很大（近四次 0.22／0／0.94／1.88），用「上次 1.88」推估殖利率會膨脹到近 19%，這裡改填近四次平均 */
- {tk:'00927', nm:'群益半導體收益',    pick:false, price:39.77,  ex:'1,4,7,10',                div:0.76,  lots:0, cat:'industry'},
+ {tk:'00927', nm:'群益半導體收益',    pick:false, price:39.77,  ex:'1,4,7,10',                div:0.76,  lots:0, cat:'industry', avg:4},
  {tk:'00714', nm:'群益道瓊美國地產',  pick:false, price:21.15,  ex:'1,4,7,10',                div:0.123, lots:0},
  {tk:'00679B',nm:'元大美債20年',      pick:false, price:25.26,  ex:'2,5,8,11',                div:0.28,  lots:0},
  {tk:'00772B',nm:'中信高評級公司債',  pick:false, price:31.85,  ex:'1,2,3,4,5,6,7,8,9,10,11,12', div:0.14, lots:0},
@@ -387,6 +427,8 @@ function load(){
     /* 使用者自己先加過同代號的列，補上預設指定的類型 */
     rows.forEach(r=>{ const d=DEFAULTS.find(x=>x.tk.toUpperCase()===String(r.tk||'').toUpperCase()); if(d&&d.cat&&!r.cat) r.cat=d.cat; });
   }
+  /* 「更新上次配息」時要取近 N 次平均的標的（每次落差大的），舊存檔沒有這個欄位就補上 */
+  rows.forEach(r=>{ const d=DEFAULTS.find(x=>x.tk.toUpperCase()===String(r.tk||'').toUpperCase()); if(d&&d.avg&&r.avg==null) r.avg=d.avg; });
   if(lastFetch) setUpdateStatus('上次股價更新：'+lastFetch);
 }
 function setSaveInfo(t){document.getElementById('saveinfo').textContent='已儲存 · '+t;}
@@ -411,7 +453,8 @@ function renderTable(){
       <td><input class="cell wide" value="${r.ex||''}" onchange="upd(${i},'ex',this.value)" placeholder="例 1,4,7,10"></td>
       <td><input class="cell wide" value="${r.pay||''}" onchange="upd(${i},'pay',this.value)" placeholder="留空＝除息隔月">
           <span class="mini">${pay.length?'入帳 '+pay.join('・')+' 月':'—'}${r.pay?'（手動）':''}</span></td>
-      <td><input class="cell" type="number" step="0.01" value="${r.div}" onchange="upd(${i},'div',this.value)"></td>
+      <td><input class="cell" type="number" step="0.01" value="${r.div}" onchange="upd(${i},'div',this.value)">
+          ${r.divDate?`<span class="mini">除息 ${r.divDate.replace(/-/g,'/')}${r.divNote?'<br>'+r.divNote:''}</span>`:''}</td>
       <td><button class="rowdel" title="刪除" onclick="delRow(${i})"><i class="ti ti-x"></i></button></td>`;
     tb.appendChild(tr);
   });
@@ -465,7 +508,7 @@ function watchKpis(){
   const obs = new IntersectionObserver(([e]) => {
     if(!e.isIntersecting) return;
     obs.disconnect(); kpiSeen = true;
-    ['kpiYear','kpiMonth','kpiCount'].forEach(id=>{
+    ['kpiYear','kpiMonth','kpiCount','kpiCost'].forEach(id=>{
       const el = document.getElementById(id);
       const to = Number(el.dataset.v || 0);
       el.dataset.v = 0;
@@ -498,6 +541,9 @@ function renderCalendar(){
   countTo('kpiYear',  yearTotal,     v=>nt(v));
   countTo('kpiMonth', yearTotal/12,   v=>nt(v));
   countTo('kpiCount', payMonths,      v=>Math.round(v)+' 個月');
+  /* 預計總成本：勾選標的的「目前股價 × 1000 × 張數」加總 */
+  const cost=picked.reduce((s,r)=>s+num(r.price)*1000*num(r.lots),0);
+  countTo('kpiCost',  cost,           v=>nt(v));
 }
 
 /* ---------- 各月配息直方圖 ---------- */
@@ -529,7 +575,7 @@ function renderChart(totals){
 
 function renderAll(){renderTable();renderPositions();renderCalendar();}
 
-function upd(i,k,v){ rows[i][k]=v; renderAll(); }
+function upd(i,k,v){ rows[i][k]=v; if(k==='div'||k==='tk'){ rows[i].divDate=''; rows[i].divNote=''; } renderAll(); }
 function addRow(){
   rows.push({tk:'',nm:'新標的',pick:true,price:0,ex:'',pay:'',div:0,lots:0});
   renderAll();
@@ -569,6 +615,92 @@ async function autoUpdate(){
     setUpdateStatus(msg, miss.length>0);
   }catch(e){
     setUpdateStatus('更新失敗：'+e.message+'（可能為離線、或瀏覽器阻擋跨網連線；價格可手動填）', true);
+  }finally{
+    btn.disabled=false; btn.innerHTML=orig;
+  }
+}
+
+/* ---------- 更新上次配息 ----------
+   1) 證交所 TWT49U 除權息計算結果表：一次抓近 25 個月全部上市標的（CORS 開放）
+   2) 證交所查不到的（多為上櫃債券 ETF）→ 逐檔改查 FinMind TaiwanStockDividendResult
+   有設 avg 的標的（每次配息落差大）填「近 N 次平均」，其他填最近一次 */
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 通用提示視窗：按「知道了」、點背景或按 Esc 關閉 */
+function showModal(title, html, kind){
+  const m=document.getElementById('modal');
+  m.querySelector('.md-ic').className='md-ic '+(kind==='err'?'err':'ok');
+  m.querySelector('.md-ic').textContent=kind==='err'?'!':'✓';   /* 用文字符號，離線沒載到圖示字型也看得到 */
+  m.querySelector('.md-t').textContent=title;
+  m.querySelector('.md-b').innerHTML=html;
+  m.hidden=false;
+  requestAnimationFrame(()=>m.classList.add('show'));
+  m.querySelector('.md-ok').focus();
+}
+function closeModal(){
+  const m=document.getElementById('modal');
+  m.classList.remove('show');
+  setTimeout(()=>{m.hidden=true;},180);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!document.getElementById('modal').hidden) closeModal(); });
+const rocToISO=s=>{const m=String(s).match(/(\d+)年(\d+)月(\d+)日/);return m?`${+m[1]+1911}-${m[2]}-${m[3]}`:'';};
+async function updateDividends(){
+  const btn=document.getElementById('btnDiv');
+  btn.disabled=true; const orig=btn.innerHTML; btn.innerHTML='<i class="ti ti-loader-2"></i>抓配息中…';
+  setUpdateStatus('連線台灣證交所，抓近兩年除息紀錄…');
+  try{
+    const end=new Date(), start=new Date(); start.setMonth(start.getMonth()-25);   /* 拉 25 個月，半年配也湊得到近 4 次 */
+    const p=n=>String(n).padStart(2,'0');
+    const ymd=d=>d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());
+    const iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+    const hist={};   /* 代號 → [{date, amt}] */
+    const add=(code,date,amt)=>{ if(amt>0&&date)(hist[code]=hist[code]||[]).push({date,amt}); };
+    let twseOk=false;
+    try{
+      const res=await fetch(`https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=${ymd(start)}&endDate=${ymd(end)}&response=json&_=${Date.now()}`);
+      const j=await res.json();
+      if(j.stat==='OK'){ twseOk=true;
+        (j.data||[]).forEach(c=>{ if(c[6]!=='息') return;   /* 只取純除息，不混配股 */
+          add(String(c[1]).toUpperCase(), rocToISO(c[0]), parseFloat(String(c[5]).replace(/,/g,''))); });
+      }
+    }catch(e){}
+    /* 證交所沒有的代號改查 FinMind（上櫃也有） */
+    const miss=[...new Set(rows.map(r=>String(r.tk||'').toUpperCase()).filter(c=>c&&!hist[c]))];
+    for(const code of miss){
+      setUpdateStatus(`證交所查無 ${code}，改查 FinMind…`);
+      try{
+        const res=await fetch(`https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockDividendResult&data_id=${encodeURIComponent(code)}&start_date=${iso(start)}`);
+        const j=await res.json();
+        (j.data||[]).forEach(x=>{ if(x.stock_or_cache_dividend==='除息') add(code, x.date, Number(x.stock_and_cache_dividend)); });
+      }catch(e){}
+    }
+    if(!twseOk && !Object.keys(hist).length) throw new Error('兩個資料源都連不上');
+    let ok=0, changed=[], none=[];
+    rows.forEach(r=>{
+      const code=String(r.tk||'').toUpperCase(); if(!code) return;
+      const h=(hist[code]||[]).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+      if(!h.length){ none.push(r.tk); return; }
+      const last=h[h.length-1], n=Math.round(num(r.avg)), before=num(r.div);
+      if(n>1){ const lastN=h.slice(-n);
+        r.div=+(lastN.reduce((s,x)=>s+x.amt,0)/lastN.length).toFixed(3);
+        r.divNote=`近${lastN.length}次平均（最新 ${+last.amt.toFixed(4)}）`;
+      }else{ r.div=+last.amt.toFixed(4); r.divNote=''; }
+      r.divDate=last.date; ok++;
+      if(Math.abs(before-r.div)>1e-9) changed.push(`${r.tk} ${before}→${r.div}`);
+    });
+    renderAll();
+    let msg=`已更新 ${ok} 檔上次配息`+(changed.length?`，${changed.length} 檔有變動（${changed.slice(0,5).join('、')}${changed.length>5?'…':''}）`:'，數字都沒變');
+    if(none.length) msg+=`；${none.length} 檔近兩年查無配息（${none.slice(0,6).join('、')}${none.length>6?'…':''}，可能不配息或為新上市）`;
+    setUpdateStatus(msg+'。記得按「儲存」。', none.length>0);
+    /* 跳出完成視窗 */
+    let body=`<p class="md-lead">共 <b>${ok}</b> 檔抓到最新配息，其中 <b>${changed.length}</b> 檔數字有變動。</p>`;
+    if(changed.length) body+=`<div class="md-list">${changed.map(s=>{const [tk,v]=[s.slice(0,s.indexOf(' ')),s.slice(s.indexOf(' ')+1)];return `<span><b>${esc(tk)}</b>${esc(v).replace('→','<em>→</em>')}</span>`;}).join('')}</div>`;
+    else body+=`<p class="md-sub">所有標的的配息都跟原本一樣，不用調整。</p>`;
+    if(none.length) body+=`<p class="md-sub warn"><i class="ti ti-info-circle"></i> ${none.length} 檔近兩年查無配息：${none.map(esc).join('、')}（可能不配息或為新上市），數字維持原樣。</p>`;
+    body+=`<p class="md-sub"><i class="ti ti-device-floppy"></i> 記得按上方「儲存」，下次打開才會留著。</p>`;
+    showModal('上次配息已更新完畢', body, 'ok');
+  }catch(e){
+    setUpdateStatus('配息更新失敗：'+e.message+'（可能為離線、或瀏覽器阻擋跨網連線；配息可手動填）', true);
+    showModal('配息更新失敗', `<p class="md-lead">${esc(e.message)}</p><p class="md-sub">可能是離線、或瀏覽器阻擋跨網連線。稍後再試，或直接手動填配息。</p>`, 'err');
   }finally{
     btn.disabled=false; btn.innerHTML=orig;
   }
