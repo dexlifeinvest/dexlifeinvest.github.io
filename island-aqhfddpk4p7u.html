@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Dex 生活投資｜決策島</title>
+<link rel="icon" type="image/svg+xml" href="icon-island.svg">
 <style>
 :root{ --ink:#2B3A4C; --sub:#7B6B5B; --sand:#FCE8C2; --brand:#F28C38; }
 *{ box-sizing:border-box; margin:0; padding:0; }
@@ -26,8 +27,9 @@ h1{ font-size:clamp(28px,3.6vw,46px); font-weight:900; letter-spacing:3px; }
 h1 small{ display:block; font-size:15px; font-weight:600; letter-spacing:0; margin-top:4px; opacity:.95; }
 header a{ color:#fff; font-weight:800; font-size:14px; background:rgba(255,255,255,.2); padding:8px 14px; border-radius:999px; text-decoration:none; }
 
-.grid{ display:grid; grid-template-columns:330px 1fr 330px; gap:18px; align-items:start; }
-@media (max-width:1260px){ .grid{ grid-template-columns:1fr; } .sticky{ position:static; } }
+.grid{ display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:22px; align-items:start; }
+.rcol{ display:flex; flex-direction:column; gap:16px; max-height:calc(100vh - 28px); overflow:auto; border-radius:26px; }
+@media (max-width:1260px){ .grid{ grid-template-columns:1fr; } .sticky{ position:static; } .rcol{ max-height:none; order:-1; } }
 .panel{ background:rgba(255,255,255,.92); border-radius:26px; padding:16px; box-shadow:0 14px 34px rgba(0,60,100,.18); }
 .panel h2{ font-size:19px; font-weight:900; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
 .panel h2 .n{ margin-left:auto; font-size:12px; color:var(--sub); font-weight:700; }
@@ -70,14 +72,14 @@ textarea:focus{ border-color:#9CCBE6; }
 .island:before{ content:"🌴"; position:absolute; left:-18px; top:-36px; font-size:64px; transform:rotate(-12deg); }
 .island:after{ content:"🌴"; position:absolute; right:-14px; bottom:-30px; font-size:58px; transform:rotate(10deg); }
 .isl-h{ text-align:center; font-size:15px; color:var(--sub); margin-bottom:14px; font-weight:700; }
-.villages{ display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; }
-.vil{ background:rgba(255,255,255,.55); border-radius:24px; padding:10px 8px 8px; border:3px solid color-mix(in srgb,var(--c) 35%,transparent); }
-.flag{ display:inline-flex; align-items:center; gap:6px; background:var(--c); color:#fff; font-weight:900; font-size:15px; border-radius:999px; padding:5px 14px; margin:0 0 6px 6px; }
-.chars{ display:flex; flex-wrap:wrap; justify-content:center; gap:4px; }
-.ch{ width:92px; text-align:center; cursor:pointer; position:relative; padding:4px 2px 6px; border-radius:18px; transition:background .2s, transform .2s; }
+.villages{ display:grid; grid-template-columns:repeat(auto-fit,minmax(400px,1fr)); gap:22px; }
+.vil{ background:rgba(255,255,255,.55); border-radius:26px; padding:14px 12px 14px; border:3px solid color-mix(in srgb,var(--c) 35%,transparent); }
+.flag{ display:inline-flex; align-items:center; gap:6px; background:var(--c); color:#fff; font-weight:900; font-size:17px; border-radius:999px; padding:5px 14px; margin:0 0 6px 6px; }
+.chars{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px 14px; }
+.ch{ width:112px; text-align:center; cursor:pointer; position:relative; padding:4px 2px 6px; border-radius:18px; transition:background .2s, transform .2s; }
 .ch:hover{ background:rgba(255,255,255,.8); transform:translateY(-3px); }
-.ch .av{ width:74px; margin:0 auto; }
-.ch .nm{ font-size:13px; font-weight:900; line-height:1.2; }
+.ch .av{ width:92px; margin:0 auto; }
+.ch .nm{ font-size:15px; font-weight:900; line-height:1.25; margin-top:2px; }
 .ch .lk{ position:absolute; top:2px; right:6px; font-size:12px; }
 .ch.over{ background:#fff; box-shadow:0 0 0 4px var(--c); transform:scale(1.1); }
 .ch.hit{ background:#fff; box-shadow:0 0 0 3px var(--c), 0 0 22px color-mix(in srgb,var(--c) 60%,transparent); }
@@ -149,7 +151,7 @@ svg.chibi{ display:block; width:100%; overflow:visible; }
 /* ===== 辦公室 ===== */
 .ogrid{ display:grid; grid-template-columns:330px minmax(0,1fr); gap:18px; align-items:start; }
 .ogrid > *{ min-width:0; }
-@media (max-width:1100px){ .ogrid{ grid-template-columns:1fr; } .ogrid aside{ order:2; } }
+@media (max-width:1100px){ .ogrid{ grid-template-columns:1fr; } }   /* 窄螢幕時即時轉播也留在最上面（產線已收合，不會太長） */
 .otools{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-bottom:10px; font-size:13px; color:var(--sub); }
 .otools span{ flex:1; min-width:200px; }
 .otools .btn{ padding:5px 12px; }
@@ -158,18 +160,22 @@ svg.chibi{ display:block; width:100%; overflow:visible; }
 #stage{ position:absolute; left:0; top:0; transform-origin:0 0; }
 #stage .floor{ position:absolute; left:0; top:0; }
 .sign{ position:absolute; transform:translate(-50%,-50%); opacity:.95; background:var(--c); color:#fff; font-weight:900; font-size:19px; white-space:nowrap;
-  border-radius:12px; padding:6px 14px; box-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,#000); }
-.desk{ position:absolute; width:100px; transform:translate(-50px,-50px); pointer-events:none; }
+  border-radius:12px; padding:6px 14px; box-shadow:0 4px 0 color-mix(in srgb,var(--c) 70%,#000); cursor:zoom-in; transition:transform .15s; }
+.sign:hover{ transform:translate(0,-50%) scale(1.06) !important; }
+#stage .floor .room{ cursor:zoom-in; }
+.desk{ position:absolute; width:84px; transform:translate(-42px,-21px); pointer-events:none; }
+.desk svg{ width:84px; height:auto; }
 .desk svg{ display:block; }
-.desk .tag{ position:absolute; top:84px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:13px; font-weight:900; color:#fff;
-  background:color-mix(in srgb,var(--c) 85%,#000); border-radius:8px; padding:2px 8px; opacity:.92; }
+.desk .tag{ position:absolute; top:44px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:16px; font-weight:800; letter-spacing:.5px;
+  color:color-mix(in srgb,var(--c) 70%,#000); background:#fff; border:2px solid var(--c); border-radius:10px; padding:2px 10px; box-shadow:0 2px 0 color-mix(in srgb,var(--c) 40%,transparent); }
 .desk .scr{ transition:fill .3s; }
 .desk.on .scr{ fill:#9FF0FF; animation:scr .6s steps(2) infinite; }
 @keyframes scr{ 50%{ fill:#D6FFFF } }
 .deco{ position:absolute; transform:translate(-50%,-90%); font-size:38px; pointer-events:none; }
-.agent{ position:absolute; width:78px; transform:translate(-50%,-100%); cursor:pointer; }
+.agent{ position:absolute; width:56px; transform:translate(-50%,-100%); cursor:pointer; }
+.agent.seated .nt{ display:none; }
 .agent .body{ position:relative; transition:transform .35s cubic-bezier(.3,1.4,.5,1); }
-.agent.seated .body{ transform:translateY(30px); }
+.agent.seated .body{ transform:translateY(22px); }
 .agent .av{ transition:transform .15s; }
 .agent.flip .av{ transform:scaleX(-1); }
 .agent:hover .av svg{ animation:hop .45s cubic-bezier(.3,1.6,.5,1) infinite alternate; }
@@ -188,6 +194,37 @@ svg.chibi{ display:block; width:100%; overflow:visible; }
 .agent .pbar i{ display:block; height:100%; width:0; background:linear-gradient(90deg,#7CD992,#2BAE8E); }
 .agent.prog .pbar{ display:block; }
 .agent.prog .bub{ bottom:calc(100% + 40px); }
+/* 即時轉播 */
+.agent.live .pbar i{ width:35% !important; transition:none !important; animation:lvind 1.1s linear infinite; }
+@keyframes lvind{ from{ transform:translateX(-100%); } to{ transform:translateX(300%); } }
+.ch.live{ filter:drop-shadow(0 0 10px #2BAE8E); animation:lvglow 1s ease-in-out infinite alternate; }
+@keyframes lvglow{ to{ transform:translateY(-6px); } }
+.lvpill{ margin-left:auto; align-self:center; font-size:13px; font-weight:800; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.85); color:var(--ink); }
+.lvpill.on{ background:#E3F8EA; color:#1E8A5A; }
+.lvauto{ display:block; font-size:12px; color:var(--sub); margin:-4px 0 8px; cursor:pointer; }
+.lv .act{ font-size:12px; color:var(--sub); margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* 即時轉播頭像卡 */
+.lv{ display:flex; gap:10px; align-items:center; }
+.lv .face{ flex:0 0 58px; width:58px; height:58px; border-radius:50%; background:#fff; border:3px solid var(--c,#2BAE8E); overflow:hidden; display:grid; place-items:center; }
+.lv .face svg{ width:100%; height:100%; display:block; }
+.lv:not(.done) .face{ animation:lvpulse 1.2s ease-in-out infinite; }
+@keyframes lvpulse{ 50%{ box-shadow:0 0 0 6px rgba(43,174,142,.25); } }
+.lv .info{ flex:1; min-width:0; }
+.lv .info .lbl{ color:var(--sub); font-size:12px; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lvheads{ display:flex; gap:4px; margin-left:6px; }
+.lvheads span{ width:30px; height:30px; border-radius:50%; background:#fff; border:2px solid #2BAE8E; overflow:hidden; display:grid; place-items:center; }
+.lvheads span svg{ width:100%; height:100%; display:block; }
+/* 收合區塊 */
+details.fold{ margin-top:14px; }
+details.fold > summary{ list-style:none; cursor:pointer; }
+details.fold > summary::-webkit-details-marker{ display:none; }
+details.fold > summary h2{ margin-bottom:6px; }
+details.fold > summary h2:after{ content:'▸'; margin-left:6px; color:var(--sub); font-size:14px; transition:transform .2s; }
+details.fold[open] > summary h2:after{ transform:rotate(90deg); }
+/* 放大後手掌拖曳 */
+#viewport.pannable{ cursor:grab; }
+#viewport.panning{ cursor:grabbing; user-select:none; }
+#viewport.panning .agent{ cursor:grabbing; }
 .agent .nt{ position:absolute; left:50%; top:-22px; transform:translateX(-50%); white-space:nowrap; font-size:14px; font-weight:900; color:#fff;
   background:color-mix(in srgb,var(--c) 88%,#000); border-radius:8px; padding:1px 8px; box-shadow:0 2px 4px rgba(0,0,0,.18); pointer-events:none; }
 .agent.over{ filter:drop-shadow(0 0 8px var(--brand)) drop-shadow(0 0 4px var(--brand)); }
@@ -217,23 +254,12 @@ svg.chibi{ display:block; width:100%; overflow:visible; }
 <div class="wrap">
 <header>
   <h1>🏝️ 決策島<small>把檔案或文字丟上島 → 島民舉手搶單 → 交給對的人，複製指令貼進 Claude 就開工</small></h1>
-  <a href="team/">👥 看團隊介紹</a>
+  <a href="AI團隊互動組織圖.html">👥 看團隊介紹</a>
 </header>
 
-<nav class="tabs"><button class="on" data-view="island">🏝️ 決策島</button><button data-view="office">🏢 辦公室</button></nav>
+<nav class="tabs"><button class="on" data-view="island">🏝️ 決策島</button><button data-view="office">🏢 辦公室</button><span class="lvpill" id="lvpill">⚪ 離線模式</span><span class="lvheads" id="lvheads"></span></nav>
 <div id="v-island">
 <div class="grid">
-  <!-- 碼頭 -->
-  <section class="panel sticky">
-    <h2>⛵ 投遞碼頭</h2>
-    <div class="drop" id="drop" tabindex="0"><b>📦</b>把檔案拖到這裡<br>或點一下選檔、Ctrl+V 貼上</div>
-    <input type="file" id="file" multiple hidden>
-    <textarea id="txt" rows="3" placeholder="或直接打字：例如「幫我把這段做成輪播」「這支影片要上字幕」" style="margin-top:10px"></textarea>
-    <div class="row"><button class="btn org" id="addTxt">丟上島 ⏎</button><button class="btn ghost" id="clr">清空包裹</button></div>
-    <div class="tray" id="tray"></div>
-    <div class="rec" id="rec"></div>
-  </section>
-
   <!-- 島 -->
   <section>
     <div class="island" id="island">
@@ -242,27 +268,44 @@ svg.chibi{ display:block; width:100%; overflow:visible; }
     </div>
   </section>
 
-  <!-- 派工單 -->
-  <section class="panel sticky">
-    <h2>📋 派工單 <span class="n" id="qn"></span></h2>
+  <!-- 右欄：即時轉播＋派工單，下面接投遞碼頭 -->
+  <aside class="rcol sticky">
+  <section class="panel">
+    <h2>📡 即時轉播 <span class="n" id="lvst2">連線中…</span></h2>
+    <div id="lives2"></div>
+    <details class="fold" data-fold="queue"><summary><h2>📋 派工單 <span class="n" id="qn"></span></h2></summary>
     <div class="qtools">
       <button class="btn org" id="qAll">📋 複製全部待辦</button>
       <button class="btn ghost" id="qDone">清掉已完成</button>
     </div>
-    <div id="queue"></div>
+    <div id="queue"></div></details>
   </section>
+  <!-- 碼頭 -->
+  <section class="panel">
+    <h2>⛵ 投遞碼頭</h2>
+    <div class="drop" id="drop" tabindex="0"><b>📦</b>把檔案拖到這裡<br>或點一下選檔、Ctrl+V 貼上</div>
+    <input type="file" id="file" multiple hidden>
+    <textarea id="txt" rows="3" placeholder="或直接打字：例如「幫我把這段做成輪播」「這支影片要上字幕」" style="margin-top:10px"></textarea>
+    <div class="row"><button class="btn org" id="addTxt">丟上島 ⏎</button><button class="btn ghost" id="clr">清空包裹</button></div>
+    <div class="tray" id="tray"></div>
+    <div class="rec" id="rec"></div>
+  </section>
+  </aside>
 </div>
 </div>
 <div id="v-office" hidden>
   <div class="ogrid">
     <aside class="panel">
-      <h2>🏭 產線 <span class="n">做完自動交給下一站</span></h2>
-      <div id="flows"></div>
-      <h2 style="margin-top:16px">⏱️ 進行中 <span class="n" id="jn"></span></h2>
-      <div id="jobs"></div>
+      <h2>📡 即時轉播 <span class="n" id="lvst">連線中…</span></h2>
+      <label class="lvauto"><input type="checkbox" id="lvAuto"> 有新交辦時自動切到辦公室</label>
+      <div id="lives"></div>
+      <details class="fold" data-fold="flows"><summary><h2>🏭 產線 <span class="n">做完自動交給下一站</span></h2></summary>
+        <div id="flows"></div></details>
+      <details class="fold" data-fold="jobs"><summary><h2>⏱️ 演練紀錄 <span class="n" id="jn"></span></h2></summary>
+        <div id="jobs"></div></details>
     </aside>
     <section class="panel">
-      <div class="otools"><span>從斜上方看整間辦公室：點人交辦，也能把檔案拖到人身上；有人做完會抱著 📦 走去交給下一站</span>
+      <div class="otools"><span>點人交辦；點部門可放大，再點一次縮回；放大後按住畫面拖曳 ✋ 移動視角</span>
         <button class="btn ghost" data-z="-1">－</button><button class="btn ghost" data-z="0">適中</button><button class="btn ghost" data-z="1">＋</button></div>
       <div id="viewport"><div id="sizer"><div id="stage"></div></div></div>
     </section>
@@ -527,69 +570,64 @@ function burstAt(el, chars, n) {
 // ================= 🏢 辦公室 =================
 const WF = DATA.workflows || [];
 const flowsOf = id => WF.filter(w => w.steps[0] === id);
-// 房間寬度依人數：5～6 人排 3 欄×2 排，其他 2 欄；Dex 辦公室小一號
-const S = 118, M = 58, RH = 286, G = 40, CS = .866, MX = 40, TOP = 190, WH = 92, BOSS_W = 200, BOSS_H = 170;
-const slots = [...DATA.departments.map(d => ({ d, n: roles.filter(r => r.dept === d.id).length })), { boss: true, n: 1 }];
-slots.forEach(s => { s.cols = s.boss ? 1 : Math.max(2, Math.ceil(s.n / 2)); s.rw = s.boss ? BOSS_W : 2 * M + (s.cols - 1) * S; s.rh = s.boss ? BOSS_H : RH; });
-const ROWS = [slots.slice(0, 4), slots.slice(4)];
-let FW = 0;
-ROWS.forEach((row, j) => { let x = G; row.forEach(s => { s.rx = x; s.ry = G + j * (RH + G); x += s.rw + G; }); FW = Math.max(FW, x); });
-const FH = 2 * RH + 3 * G;
-const OX = MX + FH * CS, SW = Math.ceil((FW + FH) * CS + 2 * MX), SH = Math.ceil((FW + FH) * .5 + TOP + 70);
-const P = (x, y) => ({ x: OX + (x - y) * CS, y: TOP + (x + y) * .5 });
-const poly = (a, h = 0) => a.map(([x, y]) => { const q = P(x, y); return q.x.toFixed(1) + ',' + (q.y - h).toFixed(1); }).join(' ');
-const wall = (a, b, h0, h1) => { const A = P(...a), B = P(...b); return `${A.x},${A.y - h0} ${B.x},${B.y - h0} ${B.x},${B.y - h1} ${A.x},${A.y - h1}`; };
-const XS = [...new Set([G / 2, ...ROWS[1].map(s => s.rx + s.rw + G / 2), FW - G / 2])];   // 後排房間之間的直向走道
-const rowCY = y => (y < G + RH + G ? G + RH + G / 2 : FH - G / 2);
-const COFFEE = [XS[2] || FW / 2, G + RH + G / 2];
+// 正面教室型（Dex 2026-12-13 選 A 版）：Dex 在最上方靠牆正中間（組織圖頂端），下面先大部門、再小部門
+const CW = 132, CH = 132, HEAD = 58, PAD = 18, G = 40, MX = 40, TOP = 64, BOSS_W = 220, BOSS_H = 150;
+const slots = DATA.departments.map(d => ({ d, n: roles.filter(r => r.dept === d.id).length }));
+slots.forEach(s => { s.cols = s.n >= 4 ? 3 : s.n; s.rows = Math.ceil(s.n / s.cols); s.rw = 2 * PAD + s.cols * CW; s.rh = HEAD + s.rows * CH + 18; });
+const ROWS = [slots.filter(s => s.n >= 4), slots.filter(s => s.n < 4)];
+const rowW = row => row.reduce((t, s) => t + s.rw, 0) + (row.length + 1) * G;
+const FW = Math.max(...ROWS.map(rowW));
+ROWS.forEach(row => { const extra = (FW - rowW(row)) / row.length; row.forEach(s => s.rw += extra); });   // 拉寬讓兩排一樣寬
+const RH = ROWS.map(row => Math.max(...row.map(s => s.rh)));
+const boss = { boss: true, n: 1, rw: BOSS_W, rh: BOSS_H, rx: (FW - BOSS_W) / 2, ry: G, row: 0 };
+let yy = G + BOSS_H + G;
+ROWS.forEach((row, j) => { let x = G; row.forEach(s => { s.rx = x; s.ry = yy; s.rh = RH[j]; s.row = j + 1; x += s.rw + G; }); yy += RH[j] + G; });
+const FH = yy;
+const CORR = [G + BOSS_H + G / 2, G + BOSS_H + G + RH[0] + G / 2];   // 兩條橫向走道：Dex↔大部門、大部門↔小部門
+const XS = [G / 2, ...ROWS[0].map(s => s.rx + s.rw + G / 2)];          // 穿過大部門那排的直向走道
+const SW = FW + 2 * MX, SH = TOP + FH + 30;
+const P = (x, y) => ({ x: MX + x, y: TOP + y });
 const stage = $('#stage'), agents = {};
 stage.style.width = SW + 'px'; stage.style.height = SH + 'px';
 
-// 地板、牆、窗戶、各部門區塊
+// 牆、窗戶、地板、各部門區塊（正面看）
 let f = `<svg class="floor" width="${SW}" height="${SH}" viewBox="0 0 ${SW} ${SH}" xmlns="http://www.w3.org/2000/svg">`;
-f += `<polygon points="${wall([0, 0], [FW, 0], 0, WH)}" fill="#FBF3E6" stroke="#E3D0B2" stroke-width="2"/>`;
-f += `<polygon points="${wall([0, 0], [0, FH], 0, WH)}" fill="#F1E3CB" stroke="#E3D0B2" stroke-width="2"/>`;
-for (let x = 70; x < FW - 80; x += 170) f += `<polygon points="${wall([x, 0], [x + 100, 0], 26, 74)}" fill="#BFE6F7" stroke="#fff" stroke-width="4"/>`;
-for (let y = 70; y < FH - 80; y += 170) f += `<polygon points="${wall([0, y], [0, y + 100], 26, 74)}" fill="#AEDCF0" stroke="#fff" stroke-width="4"/>`;
-f += `<polygon points="${poly([[0, 0], [FW, 0], [FW, FH], [0, FH]])}" fill="#EFE3D0" stroke="#D9C6A8" stroke-width="3"/>`;
-for (let x = 40; x < FW; x += 40) { const a = P(x, 0), b = P(x, FH); f += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#E5D7C1"/>`; }
-for (let y = 40; y < FH; y += 40) { const a = P(0, y), b = P(FW, y); f += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#E5D7C1"/>`; }
-slots.forEach(s => {
-  const c = s.boss ? '#F28C38' : s.d.color, r = [[s.rx, s.ry], [s.rx + s.rw, s.ry], [s.rx + s.rw, s.ry + s.rh], [s.rx, s.ry + s.rh]];
-  f += `<polygon points="${poly(r)}" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-opacity=".55" stroke-width="3"/>`;
-  f += `<polygon points="${wall([s.rx, s.ry], [s.rx + s.rw, s.ry], 0, 18)}" fill="${c}" fill-opacity=".6"/>`;
-  f += `<polygon points="${wall([s.rx, s.ry], [s.rx, s.ry + s.rh], 0, 18)}" fill="${c}" fill-opacity=".42"/>`;
-  if (s.boss) f += `<polygon points="${poly([[s.rx + 30, s.ry + 30], [s.rx + s.rw - 30, s.ry + 30], [s.rx + s.rw - 30, s.ry + s.rh - 25], [s.rx + 30, s.ry + s.rh - 25]])}" fill="#F7C9A0" fill-opacity=".7"/>`;
+f += `<rect x="${MX}" y="${TOP - 44}" width="${FW}" height="44" fill="#FBF3E6" stroke="#E3D0B2" stroke-width="2"/>`;
+for (let x = 50; x < FW - 70; x += 150) f += `<rect x="${MX + x}" y="${TOP - 34}" width="70" height="22" rx="4" fill="#BFE6F7" stroke="#fff" stroke-width="3"/>`;
+f += `<rect x="${MX}" y="${TOP}" width="${FW}" height="${FH}" fill="#EFE3D0" stroke="#D9C6A8" stroke-width="3"/>`;
+for (let x = 40; x < FW; x += 40) f += `<line x1="${MX + x}" y1="${TOP}" x2="${MX + x}" y2="${TOP + FH}" stroke="#E5D7C1"/>`;
+for (let y = 40; y < FH; y += 40) f += `<line x1="${MX}" y1="${TOP + y}" x2="${MX + FW}" y2="${TOP + y}" stroke="#E5D7C1"/>`;
+const ROOMS = [...slots, boss];
+ROOMS.forEach((s, i) => {
+  const c = s.boss ? '#F28C38' : s.d.color, q = P(s.rx, s.ry);
+  f += `<rect data-room="${i}" class="room" x="${q.x}" y="${q.y}" width="${s.rw}" height="${s.rh}" rx="18" fill="${c}" fill-opacity="${s.boss ? .2 : .13}" stroke="${c}" stroke-opacity=".6" stroke-width="3"/>`;
+  f += `<rect x="${q.x}" y="${q.y}" width="${s.rw}" height="10" rx="5" fill="${c}" fill-opacity=".6"/>`;
 });
 f += '</svg>';
 let html = f;
-const z = (x, y) => Math.round(x + y) + 10;
+const z = (x, y) => Math.round(y) + 10;
 const at = (x, y) => { const q = P(x, y); return `left:${q.x}px;top:${q.y}px;z-index:${z(x, y)}`; };
-slots.forEach(s => {
-  const c = s.boss ? '#F28C38' : s.d.color, q = P(s.rx + s.rw / 2, s.ry + s.rh - 14);
-  html += `<div class="sign" style="--c:${c};left:${q.x}px;top:${q.y}px;z-index:${z(s.rx + s.rw / 2, s.ry + s.rh)}">${s.boss ? '👑 Dex 辦公室' : s.d.emoji + ' ' + esc(s.d.name)}</div>`;
-  if (!s.boss) html += `<div class="deco" style="${at(s.rx + s.rw - 20, s.ry + 22)}">🪴</div>`;
+ROOMS.forEach((s, i) => {
+  const c = s.boss ? '#F28C38' : s.d.color, q = P(s.rx + 18, s.ry + 32);
+  if (!s.boss) html += `<div class="sign" data-room="${i}" title="點一下放大這個部門" style="--c:${c};left:${q.x}px;top:${q.y}px;z-index:5;transform:translate(0,-50%)">${s.d.emoji + ' ' + esc(s.d.name)}</div>`;
+  html += `<div class="deco" style="${at(s.rx + s.rw - 24, s.ry + 46)};font-size:${s.boss ? 26 : 24}px">${s.boss ? '🏆' : '🪴'}</div>`;
 });
-const DESK = `<svg viewBox="0 -14 80 74" width="100"><polygon points="2,26 40,44 40,58 2,40" fill="#B98A5E"/><polygon points="40,44 78,26 78,40 40,58" fill="#9C7049"/>
-  <polygon points="40,8 78,26 40,44 2,26" fill="#DDB383"/><polygon points="40,30 54,23 62,27 48,34" fill="#5E6B78"/>
-  <polygon class="scr" points="40,30 48,34 48,22 40,18" fill="#8A97A6"/><circle cx="18" cy="26" r="3.5" fill="#fff"/><circle cx="18" cy="25" r="2.4" fill="#A0522D"/></svg>`;
-function addDesk(x, y, c) { return `<div class="desk" data-desk style="--c:${c};${at(x, y)}">${DESK}</div>`; }
+const DESK = `<svg viewBox="0 0 110 52" width="110"><rect x="2" y="10" width="106" height="12" rx="4" fill="#DDB383"/><rect x="8" y="22" width="94" height="28" rx="3" fill="#B98A5E"/>
+  <rect x="14" y="27" width="82" height="4" rx="2" fill="#9C7049"/><path d="M38 10 L44 -2 H66 L72 10 Z" fill="#8A97A6"/><circle class="scr" cx="55" cy="4" r="3" fill="#C9D3DD"/>
+  <circle cx="92" cy="7" r="4" fill="#fff"/><circle cx="92" cy="6" r="2.6" fill="#A0522D"/></svg>`;
+function addDesk(x, y, c, name) { return `<div class="desk" data-desk style="--c:${c};${at(x, y)}">${DESK}<div class="tag">${name}</div></div>`; }
 const layout = [];
 slots.forEach(s => {
-  if (s.boss) {
-    const bx = s.rx + s.rw / 2 + 10, by = s.ry + s.rh / 2 + 8;
-    html += addDesk(bx, by, '#F28C38');
-    layout.push({ id:'boss', home:[bx - 22, by - 22], aisle: s.rx + 28, c:'#F28C38' });
-    html += `<div class="deco" style="${at(s.rx + s.rw - 22, s.ry + 26)};font-size:30px">🏆</div><div class="deco" style="${at(s.rx + 26, s.ry + 24)};font-size:30px">🪴</div>`;
-    return;
-  }
+  const used = s.cols * CW, x0 = s.rx + (s.rw - used) / 2;
   roles.filter(r => r.dept === s.d.id).forEach((r, k) => {
-    const col = k % s.cols, dx = s.rx + M + col * S, dy = s.ry + 84 + Math.floor(k / s.cols) * S;
-    html += addDesk(dx, dy, s.d.color);
-    layout.push({ id:r.id, home:[dx - 22, dy - 22], aisle: col < s.cols - 1 ? dx + S / 2 - 8 : dx - S / 2 - 8, c:s.d.color });
+    const col = k % s.cols, row = Math.floor(k / s.cols), dx = x0 + col * CW + CW / 2, dy = s.ry + HEAD + row * CH + 92;
+    html += addDesk(dx, dy, s.d.color, esc(r.name));
+    layout.push({ id:r.id, home:[dx, dy - 32], aisle: col < s.cols - 1 ? dx + CW / 2 : dx - CW / 2, row:s.row, c:s.d.color });
   });
 });
-html += `<div class="deco" style="${at(COFFEE[0] + 16, COFFEE[1] - 16)};font-size:34px">☕</div>`;
+{ const bx = boss.rx + boss.rw / 2, by = boss.ry + 92;
+  html += addDesk(bx, by, '#F28C38', '👑 Dex 主管');
+  layout.push({ id:'boss', home:[bx, by - 32], aisle: bx - 80, row:0, c:'#F28C38' }); }
 html += layout.map(L => `<div class="agent seated" data-id="${L.id}" style="--c:${L.c}"><div class="body"><div class="nt">${L.id === 'boss' ? '👑 Dex' : esc(byId[L.id].name)}</div><div class="bub"></div><div class="pbar"><i></i></div>
   <div class="av">${L.id === 'boss' ? AV.__boss : AV[L.id]}</div><div class="box">📦</div></div></div>`).join('');
 stage.innerHTML = html;
@@ -602,8 +640,11 @@ layout.forEach((L, i) => {
 // 移動與動作
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function place(a, x, y) { a.x = x; a.y = y; const q = P(x, y); a.el.style.left = q.x + 'px'; a.el.style.top = q.y + 'px'; a.el.style.zIndex = z(x, y) - 1; }
+function rowOf(y) { return y < CORR[0] ? 0 : y < CORR[1] ? 1 : 2; }
+function exitCorr(row, otherRow) { return row === 0 ? 0 : row === 2 ? 1 : (otherRow === 0 ? 0 : 1); }   // 0=Dex 列、1=大部門、2=小部門
 function route(from, to, fa, ta) {
-  const c1 = rowCY(from[1]), c2 = rowCY(to[1]), p = [[fa, from[1]], [fa, c1]];
+  const r1 = rowOf(from[1]), r2 = rowOf(to[1]);
+  const c1 = CORR[exitCorr(r1, r2)], c2 = CORR[exitCorr(r2, r1)], p = [[fa, from[1]], [fa, c1]];
   if (c1 === c2) p.push([ta, c1]);
   else { const xc = XS.reduce((b, x) => Math.abs(x - fa) + Math.abs(x - ta) < Math.abs(b - fa) + Math.abs(b - ta) ? x : b); p.push([xc, c1], [xc, c2], [ta, c2]); }
   p.push([ta, to[1]], to); return p;
@@ -618,7 +659,7 @@ function walk(a, path, speed = 260) {
       while (mv > 0 && i < path.length) {
         const [tx, ty] = path[i], dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
         if (d <= mv) { place(a, tx, ty); mv -= d; i++; }
-        else { place(a, a.x + dx / d * mv, a.y + dy / d * mv); a.el.classList.toggle('flip', dx - dy < 0); mv = 0; }
+        else { place(a, a.x + dx / d * mv, a.y + dy / d * mv); a.el.classList.toggle('flip', dx < 0); mv = 0; }
       }
       if (i < path.length) requestAnimationFrame(step); else { a.el.classList.remove('walk'); res(); }
     };
@@ -637,7 +678,7 @@ async function doWork(a, ms) {
 }
 async function carryTo(a, b) {
   a.el.classList.add('carry'); bubble(a, '做好了，送過去！', 1400);
-  await walk(a, route([a.x, a.y], [b.aisle, b.home[1] + 12], a.cur, b.aisle));
+  await walk(a, route([a.x, a.y], [b.aisle, b.home[1]], a.cur, b.aisle));
   a.cur = b.aisle; a.el.classList.remove('carry');
   bubble(a, '交給你了 👋', 1500); bubble(b, '📦 收到！', 1500);
   b.el.classList.remove('catch'); void b.el.offsetWidth; b.el.classList.add('catch');
@@ -723,14 +764,31 @@ function setView(v) {
   if (v === 'office') fit();
   try { localStorage.setItem('dex_island_view', v); } catch (e) {}
 }
+const baseScale = vp => (vp.clientWidth - 4) / SW;
 function fit() {
-  const vp = $('#viewport'), s = Math.max(.3, (vp.clientWidth - 4) / SW * zoom);
+  const vp = $('#viewport'), s = Math.max(.3, baseScale(vp) * zoom);
   stage.style.transform = `scale(${s})`; $('#sizer').style.width = SW * s + 'px'; $('#sizer').style.height = SH * s + 'px';
   vp.style.height = Math.min(SH * s, innerHeight * .82) + 'px';
+  if (window.markPan) { window.markPan(); setTimeout(window.markPan, 50); }
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setView(b.dataset.view));
-document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { const d = +b.dataset.z; zoom = d ? Math.min(2.2, Math.max(.6, zoom + d * .25)) : 1; fit(); });
+document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { focusRoom = -1; const d = +b.dataset.z; zoom = d ? Math.min(2.2, Math.max(.6, zoom + d * .25)) : 1; fit(); });
 addEventListener('resize', () => view === 'office' && fit());
+let focusRoom = -1;
+function zoomRoom(i) {
+  const vp = $('#viewport'), base = baseScale(vp);
+  if (focusRoom === i) { focusRoom = -1; zoom = 1; fit(); return; }
+  const r = ROOMS[i], pad = 60, availH = innerHeight * .82;
+  const t = Math.min((vp.clientWidth - 8) / (r.rw + pad * 2), availH / (r.rh + pad * 2), 3.2);
+  focusRoom = i; zoom = Math.max(1, t / base); fit();
+  const top = vp.getBoundingClientRect().top + scrollY - 12; if (Math.abs(scrollY - top) > 4) scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+  const sc = base * zoom, cx = (MX + r.rx + r.rw / 2) * sc, cy = (TOP + r.ry + r.rh / 2) * sc;
+  vp.scrollTo({ left: cx - vp.clientWidth / 2, top: cy - vp.clientHeight / 2, behavior: reduce ? 'auto' : 'smooth' });
+}
+stage.addEventListener('click', e => {
+  if (e.target.closest('.agent')) return;
+  const r = e.target.closest('[data-room]'); if (r) zoomRoom(+r.dataset.room);
+});
 try { if (localStorage.getItem('dex_island_view') === 'office') setView('office'); } catch (e) {}
 
 // 平常的小動作：冒泡泡、去倒咖啡
@@ -740,19 +798,130 @@ if (!reduce) {
     if (view !== 'office' || document.hidden) return;
     const xs = idleOnes(); if (!xs.length) return; const a = xs[Math.random() * xs.length | 0];
     const pool = ['💡', '⌨️', '📈', '🤔', '✨', '📝', '🎧', byId[a.id].emoji]; bubble(a, pool[Math.random() * pool.length | 0], 1500);
-  }, 1700);
-  setInterval(() => {
-    if (view !== 'office' || document.hidden) return;
-    const xs = idleOnes(); if (!xs.length) return; const a = xs[Math.random() * xs.length | 0];
-    chain(a, async () => {
-      bubble(a, '去倒杯咖啡 ☕', 1300);
-      await walk(a, route([a.x, a.y], COFFEE, a.cur, COFFEE[0])); a.cur = COFFEE[0];
-      bubble(a, '☕ 呼～', 1500); await sleep(1600); await goHome(a);
-    });
-  }, 11000);
+  }, 4000);   // 只偶爾冒個小泡泡；不再起身走動喝咖啡（Dex 2026-12-13：會太亂）
 }
 
 renderTray(); renderQ();
+
+// ---------- 即時轉播（第一階段：看得到 Claude 正在做什麼） ----------
+// 轉播站 relay\relay_server.py 把 Claude Code hook 事件推過來；用 file:// 開時維持離線模式。
+const LIVE = {};   // sid -> { role, label, cwd, act, state, ts }
+const agentOf = id => agents[id] || agents.team;
+const faceOf = id => (AV[id] || '').replace('viewBox="0 0 200 230"', 'viewBox="16 12 168 168"');   // 只裁頭部，圓框裡置中
+function liveStart(a) {
+  a.live = (a.live || 0) + 1;
+  if (a.live === 1) { a.busy++; a.el.classList.add('working', 'prog', 'live'); a.desk.classList.add('on'); }
+  const ch = document.querySelector(`.ch[data-id="${a.id}"]`); if (ch) ch.classList.add('live');
+}
+function liveStop(a) {
+  if (!a.live) return; a.live--;
+  if (a.live) return;
+  a.busy--; a.el.classList.remove('working', 'prog', 'live'); a.desk.classList.remove('on');
+  const ch = document.querySelector(`.ch[data-id="${a.id}"]`); if (ch) ch.classList.remove('live');
+}
+function liveHand(fromId, toId, then) {
+  const A = agentOf(fromId), B = toId === 'boss' ? agents.boss : agentOf(toId);
+  chain(A, async () => { liveStop(A); if (A !== B) await carryTo(A, B); })
+    .then(() => { if (A !== B) chain(A, () => goHome(A)); then && then(B); });
+}
+let lvT;
+function renderLive() {
+  clearTimeout(lvT); lvT = setTimeout(() => {
+    const xs = Object.entries(LIVE).sort((a, b) => (a[1].state === 'done') - (b[1].state === 'done') || b[1].ts - a[1].ts).slice(0, 6);
+    $('#lives').innerHTML = xs.length ? xs.map(([sid, s]) => { const r = byId[s.role] || byId.team; return `<div class="job lv ${s.state === 'done' ? 'done' : ''}" style="--c:${colorOf(r)}">
+      <div class="face">${faceOf(r.id)}</div>
+      <div class="info"><span class="st">${s.state === 'done' ? '✅ 完成' : '作業中'}</span><b>${r.emoji} ${esc(r.name)}</b>
+      <div class="lbl">📦 ${esc(s.label)}${s.cwd ? `　📁 ${esc(s.cwd)}` : ''}</div>
+      ${s.act && s.state !== 'done' ? `<div class="act">${esc(s.act)}</div>` : ''}</div></div>`; }).join('')
+      : '<div class="empty">目前沒有交辦。在 Claude 交辦任務，這裡會即時出現誰在做什麼</div>';
+    $('#lives2').innerHTML = $('#lives').innerHTML;
+    // 頁首燈號旁：正在作業的人頭（兩個分頁都看得到）
+    const working = [...new Set(Object.values(LIVE).filter(s => s.state !== 'done').map(s => (byId[s.role] || byId.team).id))];
+    $('#lvheads').innerHTML = working.slice(0, 5).map(id => `<span title="${esc(byId[id].name)} 作業中">${faceOf(id)}</span>`).join('');
+  }, 120);
+}
+function onLive(ev, quiet) {
+  const s = LIVE[ev.sid];
+  if (ev.type === 'assign') {
+    LIVE[ev.sid] = { role: ev.role, label: ev.label || '', cwd: ev.cwd || '', act: '', state: 'working', ts: Date.now() };
+    const a = agentOf(ev.role);
+    if (quiet) liveStart(a);
+    else {
+      if ($('#lvAuto').checked && view !== 'office') setView('office');
+      chain(a, async () => { bubble(a, '📦 接單！', 1600); liveStart(a); });
+    }
+  } else if (!s) {
+    return;
+  } else if (ev.type === 'activity') {
+    s.act = ev.text; s.ts = Date.now();
+    const a = agentOf(s.role); if (a.live) bubble(a, ev.text, 6000);
+  } else if (ev.type === 'handoff') {
+    s.role = ev.to; s.act = ''; s.ts = Date.now();
+    liveHand(ev.from, ev.to, B => chain(B, async () => { bubble(B, '📦 接手！', 1500); liveStart(B); }));
+  } else if (ev.type === 'done') {
+    s.state = 'done'; s.act = ''; s.ts = Date.now();
+    liveHand(s.role, 'boss', () => {
+      bubble(agents.boss, ev.stale ? '😴 這件先放著' : '🎉 收到成品！', 2600);
+      if (view === 'office' && !ev.stale) burstAt(agents.boss.el, ['🎉', '🎊', '✨', '👑'], 22);
+    });
+    setTimeout(() => { if (LIVE[ev.sid] && LIVE[ev.sid].state === 'done') { delete LIVE[ev.sid]; renderLive(); } }, 10 * 60 * 1000);
+  }
+  renderLive();
+}
+async function liveSync() {   // 連上或重連時，對齊轉播站目前的狀態
+  Object.values(agents).forEach(a => { while (a.live) liveStop(a); });
+  Object.keys(LIVE).forEach(k => { if (LIVE[k].state !== 'done') delete LIVE[k]; });
+  try {
+    const st = await (await fetch('/state', { cache: 'no-store' })).json();
+    st.sessions.forEach(x => onLive({ type: 'assign', sid: x.sid, role: x.role, label: x.label, cwd: x.cwd }, true));
+  } catch (e) {}
+  renderLive();
+}
+// 收合區塊：預設收起，記住上次開關
+document.querySelectorAll('details.fold').forEach(d => {
+  const k = 'dex_island_fold_' + d.dataset.fold;
+  try { d.open = localStorage.getItem(k) === '1'; } catch (e) {}
+  d.addEventListener('toggle', () => { try { localStorage.setItem(k, d.open ? '1' : '0'); } catch (e) {} });
+});
+// 看演練時自動打開演練紀錄
+const _runFlow = runFlow;
+runFlow = (wf, label) => { const d = document.querySelector('details[data-fold="jobs"]'); if (d) d.open = true; return _runFlow(wf, label); };
+
+// 放大後：滑鼠變手掌，按住拖曳移動視角（拖超過 5px 才算拖，不影響點人交辦）
+(() => {
+  const vp = $('#viewport'); let pan = null, moved = false;
+  const canPan = () => vp.scrollWidth > vp.clientWidth + 2 || vp.scrollHeight > vp.clientHeight + 2;
+  const mark = () => vp.classList.toggle('pannable', canPan());
+  window.markPan = mark; addEventListener('resize', mark); mark();
+  vp.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !canPan()) return;
+    pan = { x: e.clientX, y: e.clientY, l: vp.scrollLeft, t: vp.scrollTop, id: e.pointerId }; moved = false;
+  });
+  vp.addEventListener('pointermove', e => {
+    if (!pan) return;
+    const dx = e.clientX - pan.x, dy = e.clientY - pan.y;
+    if (!moved && Math.hypot(dx, dy) < 5) return;
+    if (!moved) { moved = true; vp.classList.add('panning'); try { vp.setPointerCapture(pan.id); } catch (x) {} }
+    vp.scrollLeft = pan.l - dx; vp.scrollTop = pan.t - dy;
+  });
+  const end = () => { if (!pan) return; pan = null; vp.classList.remove('panning'); };
+  vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end);
+  vp.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);   // 拖完放開不算點人
+  vp.addEventListener('dragstart', e => { if (!e.target.closest || !e.target.closest('[draggable="true"]')) e.preventDefault(); });
+})();
+
+(() => {
+  const AKEY = 'dex_island_live_auto';
+  $('#lvAuto').checked = (() => { try { return localStorage.getItem(AKEY) !== '0'; } catch (e) { return true; } })();
+  $('#lvAuto').onchange = e => { try { localStorage.setItem(AKEY, e.target.checked ? '1' : '0'); } catch (x) {} };
+  renderLive();
+  const pill = $('#lvpill'), st = $('#lvst');
+  if (!location.protocol.startsWith('http') || !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) { st.textContent = $('#lvst2').textContent = '離線模式（請用 決策島.bat 開啟）'; return; }
+  const es = new EventSource('/events');
+  es.onopen = () => { pill.textContent = '🟢 即時轉播中'; pill.classList.add('on'); st.textContent = $('#lvst2').textContent = '已連上轉播站'; liveSync(); };
+  es.onerror = () => { pill.textContent = '🔴 轉播站沒開'; pill.classList.remove('on'); st.textContent = $('#lvst2').textContent = '重新連線中…'; };
+  es.onmessage = m => { try { onLive(JSON.parse(m.data)); } catch (e) {} };
+})();
 </script>
 </body>
 </html>
