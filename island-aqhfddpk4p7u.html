@@ -246,6 +246,7 @@ details.fold[open] > summary h2:after{ transform:rotate(90deg); }
 .flows .btn{ text-align:left; font-size:12.5px; border-radius:12px; }
 
 @media (prefers-reduced-motion:reduce){ *,*:before,*:after{ animation:none!important; transition:none!important } }
+.vil.exec{ grid-column:1/-1; }   /* CEO 自己一排，在所有部門上面 */
 </style>
 </head>
 <body>
@@ -368,7 +369,7 @@ const ranked = p => roles.map(r => ({ r, s: score(r, p) })).filter(x => x.s >= 2
 
 // ---------- 島民 ----------
 $('#villages').innerHTML = DATA.departments.map(d => `
-  <div class="vil" style="--c:${d.color}"><div class="flag">${d.emoji} ${esc(d.name)}</div>
+  <div class="vil${d.exec ? ' exec' : ''}" style="--c:${d.color}"><div class="flag">${d.emoji} ${esc(d.name)}</div>
   <div class="chars">${roles.filter(r => r.dept === d.id).map(r => `
     <div class="ch" data-id="${r.id}" style="--c:${d.color};--d:${-(r.no * .37 % 3).toFixed(2)}s" title="${esc(r.title)}｜把包裹拖給我">
       <span class="medal"></span>${r.confirm ? '<span class="lk">🔒</span>' : ''}
@@ -572,7 +573,7 @@ function burstAt(el, chars, n) {
 const WF = DATA.workflows || [];
 const flowsOf = id => WF.filter(w => w.steps[0] === id);
 // 正面教室型（Dex 2026-12-13 選 A 版）：Dex 在最上方靠牆正中間（組織圖頂端），下面先大部門、再小部門
-const CW = 132, CH = 132, HEAD = 58, PAD = 18, G = 40, MX = 40, TOP = 64, BOSS_W = 400, BOSS_H = 150;
+const CW = 132, CH = 132, HEAD = 58, PAD = 18, G = 40, MX = 40, TOP = 64, BOSS_W = 220, BOSS_H = 150, TOPH = BOSS_H * 2 + G;   // 上層：Dex 在上、CEO 在正下方（Dex 2026-12-26 指定）
 const slots = DATA.departments.filter(d => !d.exec).map(d => ({ d, n: roles.filter(r => r.dept === d.id).length }));
 slots.forEach(s => { s.cols = s.n >= 4 ? 3 : s.n; s.rows = Math.ceil(s.n / s.cols); s.rw = 2 * PAD + s.cols * CW; s.rh = HEAD + s.rows * CH + 18; });
 const ROWS = [slots.filter(s => s.n >= 4), slots.filter(s => s.n < 4)];
@@ -581,10 +582,12 @@ const FW = Math.max(...ROWS.map(rowW));
 ROWS.forEach(row => { const extra = (FW - rowW(row)) / row.length; row.forEach(s => s.rw += extra); });   // 拉寬讓兩排一樣寬
 const RH = ROWS.map(row => Math.max(...row.map(s => s.rh)));
 const boss = { boss: true, n: 1, rw: BOSS_W, rh: BOSS_H, rx: (FW - BOSS_W) / 2, ry: G, row: 0 };
-let yy = G + BOSS_H + G;
+const ceoRoom = { boss: true, ceo: true, n: 1, rw: BOSS_W, rh: BOSS_H, rx: boss.rx, ry: G + BOSS_H + G, row: 0 };
+let yy = G + TOPH + G;
 ROWS.forEach((row, j) => { let x = G; row.forEach(s => { s.rx = x; s.ry = yy; s.rh = RH[j]; s.row = j + 1; x += s.rw + G; }); yy += RH[j] + G; });
 const FH = yy;
-const CORR = [G + BOSS_H + G / 2, G + BOSS_H + G + RH[0] + G / 2];   // 兩條橫向走道：Dex↔大部門、大部門↔小部門
+const MID = G + BOSS_H + G / 2;   // Dex 和 CEO 之間的走道
+const CORR = [G + TOPH + G / 2, G + TOPH + G + RH[0] + G / 2];   // 兩條橫向走道：CEO↔大部門、大部門↔小部門
 const XS = [G / 2, ...ROWS[0].map(s => s.rx + s.rw + G / 2)];          // 穿過大部門那排的直向走道
 const SW = FW + 2 * MX, SH = TOP + FH + 30;
 const P = (x, y) => ({ x: MX + x, y: TOP + y });
@@ -598,9 +601,11 @@ for (let x = 50; x < FW - 70; x += 150) f += `<rect x="${MX + x}" y="${TOP - 34}
 f += `<rect x="${MX}" y="${TOP}" width="${FW}" height="${FH}" fill="#EFE3D0" stroke="#D9C6A8" stroke-width="3"/>`;
 for (let x = 40; x < FW; x += 40) f += `<line x1="${MX + x}" y1="${TOP}" x2="${MX + x}" y2="${TOP + FH}" stroke="#E5D7C1"/>`;
 for (let y = 40; y < FH; y += 40) f += `<line x1="${MX}" y1="${TOP + y}" x2="${MX + FW}" y2="${TOP + y}" stroke="#E5D7C1"/>`;
-const ROOMS = [...slots, boss];
+const ROOMS = [...slots, boss, ceoRoom], roomColor = s => s.ceo ? dept.exec.color : s.boss ? '#F28C38' : s.d.color;
+{ const q = P(FW / 2, G + BOSS_H);   // 直屬線：Dex → CEO → 團隊
+  f += `<path d="M${q.x} ${q.y} v${G} M${q.x} ${q.y + G + BOSS_H} v${G / 2}" stroke="#C9A46F" stroke-width="5" stroke-linecap="round"/>`; }
 ROOMS.forEach((s, i) => {
-  const c = s.boss ? '#F28C38' : s.d.color, q = P(s.rx, s.ry);
+  const c = roomColor(s), q = P(s.rx, s.ry);
   f += `<rect data-room="${i}" class="room" x="${q.x}" y="${q.y}" width="${s.rw}" height="${s.rh}" rx="18" fill="${c}" fill-opacity="${s.boss ? .2 : .13}" stroke="${c}" stroke-opacity=".6" stroke-width="3"/>`;
   f += `<rect x="${q.x}" y="${q.y}" width="${s.rw}" height="10" rx="5" fill="${c}" fill-opacity=".6"/>`;
 });
@@ -609,9 +614,9 @@ let html = f;
 const z = (x, y) => Math.round(y) + 10;
 const at = (x, y) => { const q = P(x, y); return `left:${q.x}px;top:${q.y}px;z-index:${z(x, y)}`; };
 ROOMS.forEach((s, i) => {
-  const c = s.boss ? '#F28C38' : s.d.color, q = P(s.rx + 18, s.ry + 32);
+  const c = roomColor(s), q = P(s.rx + 18, s.ry + 32);
   if (!s.boss) html += `<div class="sign" data-room="${i}" title="點一下放大這個部門" style="--c:${c};left:${q.x}px;top:${q.y}px;z-index:5;transform:translate(0,-50%)">${s.d.emoji + ' ' + esc(s.d.name)}</div>`;
-  html += `<div class="deco" style="${at(s.rx + s.rw - 24, s.ry + 46)};font-size:${s.boss ? 26 : 24}px">${s.boss ? '🏆' : '🪴'}</div>`;
+  html += `<div class="deco" style="${at(s.rx + s.rw - 24, s.ry + 46)};font-size:${s.boss ? 26 : 24}px">${s.ceo ? '📋' : s.boss ? '🏆' : '🪴'}</div>`;
 });
 const DESK = `<svg viewBox="0 0 110 52" width="110"><rect x="2" y="10" width="106" height="12" rx="4" fill="#DDB383"/><rect x="8" y="22" width="94" height="28" rx="3" fill="#B98A5E"/>
   <rect x="14" y="27" width="82" height="4" rx="2" fill="#9C7049"/><path d="M38 10 L44 -2 H66 L72 10 Z" fill="#8A97A6"/><circle class="scr" cx="55" cy="4" r="3" fill="#C9D3DD"/>
@@ -626,12 +631,12 @@ slots.forEach(s => {
     layout.push({ id:r.id, home:[dx, dy - 32], aisle: col < s.cols - 1 ? dx + CW / 2 : dx - CW / 2, row:s.row, c:s.d.color });
   });
 });
-{ const bx = boss.rx + boss.rw / 2 - 88, by = boss.ry + 92, cx = bx + 176;   // Dex 和 CEO 並排坐
+{ const bx = boss.rx + boss.rw / 2, by = boss.ry + 92, cy = ceoRoom.ry + 92;
   html += addDesk(bx, by, '#F28C38', '👑 Dex 主管');
   layout.push({ id:'boss', home:[bx, by - 32], aisle: bx - 80, row:0, c:'#F28C38' });
   roles.filter(r => dept[r.dept].exec).forEach(r => {
-    html += addDesk(cx, by, colorOf(r), r.emoji + ' ' + esc(r.name));
-    layout.push({ id:r.id, home:[cx, by - 32], aisle: cx + 80, row:0, c:colorOf(r) });
+    html += addDesk(bx, cy, colorOf(r), r.emoji + ' ' + esc(r.name));
+    layout.push({ id:r.id, home:[bx, cy - 32], aisle: bx + 80, row:0, c:colorOf(r) });
   }); }
 html += layout.map(L => `<div class="agent seated" data-id="${L.id}" style="--c:${L.c}"><div class="body"><div class="nt">${L.id === 'boss' ? '👑 Dex' : esc(byId[L.id].name)}</div><div class="bub"></div><div class="pbar"><i></i></div>
   <div class="av">${L.id === 'boss' ? AV.__boss : AV[L.id]}</div><div class="box">📦</div></div></div>`).join('');
@@ -649,6 +654,7 @@ function rowOf(y) { return y < CORR[0] ? 0 : y < CORR[1] ? 1 : 2; }
 function exitCorr(row, otherRow) { return row === 0 ? 0 : row === 2 ? 1 : (otherRow === 0 ? 0 : 1); }   // 0=Dex 列、1=大部門、2=小部門
 function route(from, to, fa, ta) {
   const r1 = rowOf(from[1]), r2 = rowOf(to[1]);
+  if (!r1 && !r2) return [[fa, from[1]], [fa, MID], [ta, MID], [ta, to[1]], to];   // Dex ↔ CEO 走中間那條
   const c1 = CORR[exitCorr(r1, r2)], c2 = CORR[exitCorr(r2, r1)], p = [[fa, from[1]], [fa, c1]];
   if (c1 === c2) p.push([ta, c1]);
   else { const xc = XS.reduce((b, x) => Math.abs(x - fa) + Math.abs(x - ta) < Math.abs(b - fa) + Math.abs(b - ta) ? x : b); p.push([xc, c1], [xc, c2], [ta, c2]); }
@@ -696,7 +702,7 @@ let jobs = [], jobSeq = 0;
 async function runFlow(wf, label) {
   const job = { id: ++jobSeq, wf, step: 0, state: '排隊中', label }; jobs.unshift(job); jobs = jobs.slice(0, 8); renderJobs();
   for (let i = 0; i < wf.steps.length; i++) {
-    const a = agents[wf.steps[i]], nx = agents[wf.steps[i + 1]] || agents.boss;
+    const a = agents[wf.steps[i]], nx = agents[wf.steps[i + 1]] || (wf.steps[i] === 'team' ? agents.boss : agents.team);   // 最後一站交給 CEO
     await chain(a, async () => {
       job.step = i; job.state = '作業中'; renderJobs(); bubble(a, '📦 接單！', 1200); await sleep(900);
       await doWork(a, 3200 + Math.random() * 1800);
@@ -705,9 +711,19 @@ async function runFlow(wf, label) {
     });
     chain(a, () => goHome(a));
   }
-  job.state = '完成'; job.step = wf.steps.length; renderJobs();
-  bubble(agents.boss, '🎉 收到成品！', 2600);
-  if (view === 'office') burstAt(agents.boss.el, ['🎉', '🎊', '✨', '👑'], 22);
+  job.step = wf.steps.length; job.state = 'CEO 驗收中'; renderJobs();
+  await (wf.steps[wf.steps.length - 1] === 'team' ? Promise.resolve() : ceoToDex('📋 驗收中…'));
+  job.state = '完成'; renderJobs(); dexGot();
+}
+// 團隊只對 CEO，CEO 再對 Dex：成品由 CEO 送到 Dex 桌上
+function ceoToDex(say) {
+  const c = agents.team;
+  const p = chain(c, async () => { bubble(c, say, 1500); await sleep(1500); await carryTo(c, agents.boss); });
+  chain(c, () => goHome(c)); return p;
+}
+function dexGot(t = '🎉 收到成品！', party = true) {
+  bubble(agents.boss, t, 2600);
+  if (view === 'office' && party) burstAt(agents.boss.el, ['🎉', '🎊', '✨', '👑'], 22);
 }
 function renderJobs() {
   $('#jn').textContent = jobs.length ? `${jobs.filter(j => j.state !== '完成').length} 件進行中` : '';
@@ -865,10 +881,9 @@ function onLive(ev, quiet) {
     liveHand(ev.from, ev.to, B => chain(B, async () => { bubble(B, '📦 接手！', 1500); liveStart(B); }));
   } else if (ev.type === 'done') {
     s.state = 'done'; s.act = ''; s.ts = Date.now();
-    liveHand(s.role, 'boss', () => {
-      bubble(agents.boss, ev.stale ? '😴 這件先放著' : '🎉 收到成品！', 2600);
-      if (view === 'office' && !ev.stale) burstAt(agents.boss.el, ['🎉', '🎊', '✨', '👑'], 22);
-    });
+    const got = () => dexGot(ev.stale ? '😴 這件先放著' : undefined, !ev.stale);
+    if (agentOf(s.role) === agents.team) liveHand('team', 'boss', got);
+    else liveHand(s.role, 'team', () => ceoToDex('📋 轉交給 Dex').then(got));
     setTimeout(() => { if (LIVE[ev.sid] && LIVE[ev.sid].state === 'done') { delete LIVE[ev.sid]; renderLive(); } }, 10 * 60 * 1000);
   }
   renderLive();
