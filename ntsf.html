@@ -151,6 +151,17 @@ table.cmp th{color:var(--muted); font-weight:600;}
 .tier .st{display:inline-block; margin-top:8px; font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; background:var(--surface2); color:var(--muted);}
 .tier.on .st{background:var(--accent); color:#fff;}
 #ddNow{font-size:13.5px; margin:12px 0 0;}
+.note summary{list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; border-radius:8px;}
+.note summary::-webkit-details-marker{display:none;}
+.note summary:focus-visible{outline:2px solid var(--accent); outline-offset:4px;}
+.note summary h2{margin:0;}
+.foldbtn{flex:none; display:flex; align-items:center; gap:4px; font-size:13px; font-weight:600; color:var(--accent); background:var(--accent-bg); border-radius:999px; padding:5px 12px;}
+.foldbtn i{transition:transform .2s ease-out;}
+details[open] .foldbtn i{transform:rotate(180deg);}
+.foldbtn .t-close,details[open] .foldbtn .t-open{display:none;}
+details[open] .foldbtn .t-close{display:inline;}
+.foldbody{padding-top:14px;}
+#noteClose{margin-top:14px;}
 .note h3{font-size:16px; margin:24px 0 6px;}
 .note h3:first-of-type{margin-top:4px;}
 .note p{font-size:14.5px; margin:6px 0;}
@@ -198,7 +209,7 @@ footer .warn{background:var(--amber-bg); border-radius:10px; padding:12px 14px; 
 @media print{
   *{-webkit-print-color-adjust:exact; print-color-adjust:exact;}
   body{background:#fff;}
-  .topbar,.modal,#formCard,.acts,.clickhint{display:none !important;}
+  .topbar,.modal,#formCard,.acts,.clickhint,.foldbtn,#noteClose{display:none !important;}
   .row{cursor:default;}
 }
 </style>
@@ -262,7 +273,12 @@ footer .warn{background:var(--amber-bg); border-radius:10px; padding:12px 14px; 
   </section>
 
   <section class="card note" id="secNote">
-    <h2><i class="ti ti-notebook"></i> 課程筆記：國安基金進場時，子彈怎麼用</h2>
+    <details id="noteFold">
+    <summary>
+      <h2><i class="ti ti-notebook"></i> 課程筆記：國安基金進場時，子彈怎麼用</h2>
+      <span class="foldbtn"><span class="t-open">展開筆記</span><span class="t-close">收合</span><i class="ti ti-chevron-down"></i></span>
+    </summary>
+    <div class="foldbody">
     <a class="vlink" href="https://www.youtube.com/watch?v=JOC7p61uHHA" target="_blank" rel="noopener"><i class="ti ti-brand-youtube"></i><span>國安基金歷史績效｜護盤標的大公開｜Dex 跟屁蟲交易法分享<small>搭配影片一起看（2022 年錄製，約 19 分鐘）</small></span></a>
 
     <h3>1. 國安基金是什麼</h3>
@@ -334,6 +350,9 @@ footer .warn{background:var(--amber-bg); border-radius:10px; padding:12px 14px; 
       <li>第 3 發要留著，歷史上宣布後繼續破底的情況並不少見。</li>
     </ol>
     <p class="hint">資料來源：<a href="https://www.mof.gov.tw/multiplehtml/397" target="_blank" rel="noopener">財政部｜國安基金歷次進場及釋股說明</a>、<a href="https://www.mof.gov.tw/multiplehtml/383" target="_blank" rel="noopener">財政部｜國安基金新聞稿</a>、臺灣證券交易所。</p>
+    <button class="btn btn-ghost" id="noteClose"><i class="ti ti-chevron-up"></i> 收合筆記</button>
+    </div>
+    </details>
   </section>
 
   <section class="card" id="formCard">
@@ -594,7 +613,8 @@ $("addBtn").addEventListener("click",()=>{
 });
 
 /* ============ 頂部按鈕 ============ */
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>$(b.dataset.go).scrollIntoView({behavior:"smooth",block:"start"})));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.go==="secNote") $("noteFold").open=true; $(b.dataset.go).scrollIntoView({behavior:"smooth",block:"start"}); }));
+$("noteClose").addEventListener("click",()=>{ $("noteFold").open=false; $("secNote").scrollIntoView({block:"start"}); });
 $("saveBtn").addEventListener("click",save);
 $("resetBtn").addEventListener("click",()=>{
   if(!confirm("還原成預設的 10 筆事件？自行新增或修改的內容會被清除。")) return;
