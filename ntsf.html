@@ -14,7 +14,9 @@
   --red:#d84636; --red-bg:#fcecea; --amber:#d98a1f; --amber-bg:#fbf1de;
   --green:#1f9d63; --green-bg:#e4f5ec; --gold:#c9922a; --gold-bg:#f8efd6;
 }
+html{color-scheme:light;}
 *{box-sizing:border-box;}
+.card{scroll-margin-top:66px;}
 body{margin:0; background:var(--bg); color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
   line-height:1.6; padding:0 16px 28px;}
@@ -130,6 +132,40 @@ table.cmp th{color:var(--muted); font-weight:600;}
 .legend{font-size:12px; color:var(--muted); display:flex; gap:14px; flex-wrap:wrap; margin-top:6px;}
 .legend span::before{content:""; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; background:var(--c);}
 
+/* 子彈試算＋課程筆記 */
+.bform{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
+.bform label{font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:6px;}
+.bform input[type=text]{border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:17px; font-weight:700; font-family:inherit; color:var(--text); background:#fff; width:100%;}
+.bform input[type=text]:focus{outline:2px solid var(--accent-bg); border-color:var(--accent);}
+.bform input[type=range]{width:100%; accent-color:var(--accent); margin:8px 0 0;}
+.bform b{color:var(--text);}
+.btotal{background:var(--accent-bg); border-radius:10px; padding:10px 14px; font-size:14px; margin-bottom:12px;}
+.btotal b{font-size:20px; font-variant-numeric:tabular-nums;}
+.tiers{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+.tier{border:1px solid var(--line); border-radius:12px; padding:14px;}
+.tier.on{border-color:var(--accent); background:var(--accent-bg);}
+.tier .tt{font-size:13px; color:var(--muted);}
+.tier .amt{font-size:21px; font-weight:800; font-variant-numeric:tabular-nums;}
+.tier .cond{font-size:14px; font-weight:700; margin-top:4px;}
+.tier .pt{font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums;}
+.tier .st{display:inline-block; margin-top:8px; font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px; background:var(--surface2); color:var(--muted);}
+.tier.on .st{background:var(--accent); color:#fff;}
+#ddNow{font-size:13.5px; margin:12px 0 0;}
+.note h3{font-size:16px; margin:24px 0 6px;}
+.note h3:first-of-type{margin-top:4px;}
+.note p{font-size:14.5px; margin:6px 0;}
+.note ul,.note ol{margin:6px 0; padding-left:22px; font-size:14.5px;}
+.note li{margin:4px 0;}
+.note a{color:var(--accent);}
+.vlink{display:flex; align-items:center; gap:10px; background:var(--surface2); border-radius:10px; padding:10px 14px; font-size:14px; text-decoration:none; color:var(--text) !important; margin-bottom:14px;}
+.vlink i{font-size:24px; color:var(--red);}
+.vlink small{display:block; color:var(--muted);}
+.fix{background:var(--amber-bg); border-radius:10px; padding:12px 14px; color:#7a4d0c; font-size:14px; margin:10px 0;}
+.fix a{color:inherit;}
+.tw{overflow-x:auto;}
+.tw table{white-space:nowrap;}
+.tw .n{text-align:right; font-variant-numeric:tabular-nums;}
+
 footer{font-size:12px; color:var(--muted); line-height:1.7;}
 footer .warn{background:var(--amber-bg); border-radius:10px; padding:12px 14px; color:#7a4d0c; margin-bottom:10px;}
 
@@ -150,7 +186,10 @@ footer .warn{background:var(--amber-bg); border-radius:10px; padding:12px 14px; 
   .row .pct{text-align:center;}
   .mlab{display:block; font-size:11px; color:var(--muted); font-weight:400;}
   .row .acts{position:absolute; top:8px; right:8px;}
-  .form{grid-template-columns:1fr;}
+  .form,.bform,.tiers{grid-template-columns:minmax(0,1fr);}
+  .card{scroll-margin-top:92px; min-width:0;}
+  .topbar{max-width:100vw;} .nav,.saveline{min-width:0; max-width:100%;}
+  .tw table{white-space:normal; font-size:12.5px;} .tw .n{white-space:nowrap;} .tw th.n{white-space:normal;}
   #kChart{height:300px;}
 }
 @media (prefers-reduced-motion: reduce){
@@ -169,6 +208,8 @@ footer .warn{background:var(--amber-bg); border-radius:10px; padding:12px 14px; 
   <div class="nav">
     <button data-go="secStats"><i class="ti ti-chart-bar"></i> 平均表現</button>
     <button data-go="secTable"><i class="ti ti-list"></i> 歷次事件</button>
+    <button data-go="secBullet"><i class="ti ti-stack-2"></i> 子彈試算</button>
+    <button data-go="secNote"><i class="ti ti-notebook"></i> 課程筆記</button>
     <button data-go="formCard"><i class="ti ti-plus"></i> 新增事件</button>
     <button data-go="secMethod"><i class="ti ti-info-circle"></i> 計算方式</button>
   </div>
@@ -206,6 +247,93 @@ footer .warn{background:var(--amber-bg); border-radius:10px; padding:12px 14px; 
     <div class="thead"><div>事件</div><div>宣布日</div><div>進場日（開盤）</div><div>5日漲跌</div><div>10日漲跌</div><div>30日漲跌</div><div></div></div>
     <div id="rows"></div>
     <p class="clickhint"><i class="ti ti-hand-finger"></i> 點任一事件，查看當時的週 K 線圖</p>
+  </section>
+
+  <section class="card" id="secBullet">
+    <h2><i class="ti ti-stack-2"></i> 子彈出場試算</h2>
+    <div class="bform">
+      <label>目前 ETF 市值（NT$）<input type="text" inputmode="numeric" id="bEtf" value="10,000,000"></label>
+      <label><span>子彈佔 ETF 市值：<b id="bPctTxt">10%</b>（10%～15%）</span><input type="range" id="bPct" min="10" max="15" step="1" value="10"></label>
+    </div>
+    <div class="btotal">該準備的子彈　<b id="bTotal"></b></div>
+    <div class="tiers" id="tiers"></div>
+    <p id="ddNow"></p>
+    <p class="hint">高點＝近 250 個交易日的最高收盤價；跌幅用收盤價計算，指數更新後會自動重算。燈號只表示條件是否到過，不是買進建議。</p>
+  </section>
+
+  <section class="card note" id="secNote">
+    <h2><i class="ti ti-notebook"></i> 課程筆記：國安基金進場時，子彈怎麼用</h2>
+    <a class="vlink" href="https://www.youtube.com/watch?v=JOC7p61uHHA" target="_blank" rel="noopener"><i class="ti ti-brand-youtube"></i><span>國安基金歷史績效｜護盤標的大公開｜Dex 跟屁蟲交易法分享<small>搭配影片一起看（2022 年錄製，約 19 分鐘）</small></span></a>
+
+    <h3>1. 國安基金是什麼</h3>
+    <p>全名「國家金融安定基金」，2000 年成立。國內外發生重大事件、市場信心崩掉時，由委員會決議進場，<b>任務是穩定市場，不是幫股民賺錢</b>。</p>
+    <ul>
+      <li><b>宣布</b>：開會決議後發新聞稿，隔一個交易日起進場。</li>
+      <li><b>護盤中</b>：買什麼、何時買都不公開。</li>
+      <li><b>退場後</b>：財政部才公布持股明細與損益。</li>
+    </ul>
+
+    <h3>2. 都買哪些股票</h3>
+    <p>要用有限的錢撐住大盤，最有效率的就是買權值股。對照財政部 2015、2020、2022、2025 年四份報告，<b>四次都有買的是：台積電、鴻海、台達電、廣達、台塑、富邦金</b>。</p>
+    <p>台積電佔買進成本的比重，從 2015 年約 14%、2020 年約 22%，拉高到 2022 年約 66%、2025 年約 63%。猜個股不如直接看大盤，這也是跟屁蟲交易法用大盤或 0050 參與的原因。</p>
+
+    <h3>3. 官方成績單</h3>
+    <div class="tw"><table class="cmp">
+      <thead><tr><th>任務</th><th>護盤期間</th><th class="n">買進成本</th><th class="n">淨利</th><th class="n">檔數</th></tr></thead>
+      <tbody>
+        <tr><td>第 1～3 次（合併處分）</td><td>2000/3、2000/10、2004/5</td><td class="n">—</td><td class="n">186.22 億</td><td class="n">—</td></tr>
+        <tr><td>歐債危機</td><td>2011/12/21～2012/4/20</td><td class="n">429.66 億</td><td class="n">約 35 億</td><td class="n">45</td></tr>
+        <tr><td>人民幣劇貶</td><td>2015/8/25～2016/4/12</td><td class="n">196.58 億</td><td class="n">12.11 億</td><td class="n">29</td></tr>
+        <tr><td>新冠疫情</td><td>2020/3/20～2020/10/12</td><td class="n">7.57 億</td><td class="n">2.58 億</td><td class="n">19</td></tr>
+        <tr><td>通貨膨脹</td><td>2022/7/13～2023/4/13</td><td class="n">545.08 億</td><td class="n">112.96 億</td><td class="n">15</td></tr>
+        <tr><td>關稅衝擊</td><td>2025/4/9～2026/1/12</td><td class="n">122.50 億</td><td class="n">99.32 億</td><td class="n">8</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint">第 1～3 次為處分淨利益；其餘為加計股利、扣除利息與費用後的淨利。2008 年金融海嘯那次，財政部這個頁面沒有附明細，故未列入。</p>
+    <div class="fix">⚠️ <b>影片內容更正</b><br>
+      ・影片提到「第一次護盤 5 天賠掉 500 億」，財政部已發<a href="https://www.mof.gov.tw/singlehtml/383?cntId=4ed49081642842adb7dc465286bb9752" target="_blank" rel="noopener">新聞稿澄清</a>：前 3 次持股合併處分，淨利益 186.22 億元，並無虧損。<br>
+      ・影片的「5 日平均 +7.8%」含一筆 2011 年的錯誤數字（+27.3%，實際為 +2.6%），請以本頁最上方的統計為準。</div>
+
+    <h3>4. 跟屁蟲交易法：甜蜜期只有 5 天</h3>
+    <p id="noteSweet"></p>
+    <ul>
+      <li><b>短線</b>：宣布後隔一個交易日開盤參與大盤，不論賺賠，5 個交易日內陸續出場。</li>
+      <li><b>長線</b>：平常就在定期定額的人，把國安進場當成「多扣一筆」的訊號。</li>
+      <li>⚠️ <b>過去每次都漲，不等於下次一定漲</b>。樣本只有個位數到十來次，而且 2008 年那次 5 日只漲 0.3%，30 日就跌了 15.5%。</li>
+    </ul>
+
+    <h3>5. 子彈準備多少</h3>
+    <p>Dex 的做法是準備<b>約 ETF 市值的 10%～15%</b>。例如 ETF 1,000 萬 × 10% ＝ 子彈 100 萬，平時放在 USDT 理財待命。</p>
+    <p><b>為什麼不準備 200 萬？</b>因為沒人知道大跌什麼時候來。子彈留太多，等待期間就少了一大塊資金參與市場成長。子彈是備用，主力還是留在市場裡。</p>
+    <p>⚠️ USDT 理財不是存款，沒有存款保險，有平台、脫鉤與匯率風險。緊急預備金要另外放，不能算進子彈。</p>
+
+    <h3>6. 子彈出場規則</h3>
+    <div class="tw"><table class="cmp">
+      <thead><tr><th>順序</th><th>條件（大盤從高點修正）</th><th class="n">動用</th><th class="n">以 100 萬為例</th></tr></thead>
+      <tbody>
+        <tr><td>第 1 發</td><td>修正 10%</td><td class="n">1/3</td><td class="n">約 33 萬</td></tr>
+        <tr><td>第 2 發</td><td>修正 20%，<b>或國安基金宣布進場</b></td><td class="n">1/3</td><td class="n">約 33 萬</td></tr>
+        <tr><td>第 3 發</td><td>修正 30%</td><td class="n">1/3</td><td class="n">約 33 萬</td></tr>
+      </tbody>
+    </table></div>
+    <p>先寫好規則，大跌時照表操作，就不用在最恐慌的時候做決定。</p>
+
+    <h3>7. 用歷史對照這套規則</h3>
+    <p id="noteDd"></p>
+    <div class="tw"><table class="cmp">
+      <thead><tr><th>事件</th><th class="n">宣布時已修正</th><th class="n">波段最深</th><th>用到第幾發</th></tr></thead>
+      <tbody id="ddRows"></tbody>
+    </table></div>
+    <p class="hint">高點＝宣布前 250 個交易日的最高收盤；波段最深＝從該高點到宣布後 250 個交易日內的最低收盤。2000 年兩次屬於同一段空頭，子彈不會重新裝填。</p>
+
+    <h3>8. 重點整理</h3>
+    <ol>
+      <li>國安進場代表市場已經跌了一大段，<b>不代表最低點到了</b>。</li>
+      <li>子彈約 ETF 市值 10%～15%，留太多會錯過市場成長。</li>
+      <li>10%、20%、30% 分三發，國安宣布進場等同第 2 發的訊號。</li>
+      <li>第 3 發要留著，歷史上宣布後繼續破底的情況並不少見。</li>
+    </ol>
+    <p class="hint">資料來源：<a href="https://www.mof.gov.tw/multiplehtml/397" target="_blank" rel="noopener">財政部｜國安基金歷次進場及釋股說明</a>、<a href="https://www.mof.gov.tw/multiplehtml/383" target="_blank" rel="noopener">財政部｜國安基金新聞稿</a>、臺灣證券交易所。</p>
   </section>
 
   <section class="card" id="formCard">
@@ -379,7 +507,47 @@ function render(){
     $("win"+n).textContent=`${a.length} 次中上漲 ${up} 次（${Math.round(up/a.length*100)}%）`;
     $("bar"+n).style.width=(up/a.length*100)+"%";
   }
+  renderBullet(); renderNote();
 }
+
+/* ============ 子彈試算＋筆記統計 ============ */
+const BKEY="dex_ntsf_bullet_v1", WIN=250;
+/* 回傳 [from,to) 之間最高／最低收盤的 index */
+function maxC(from,to){ let k=from; for(let i=from;i<to;i++) if(C[i]>=C[k]) k=i; return k; }
+function minC(from,to){ let k=from; for(let i=from;i<to;i++) if(C[i]<C[k]) k=i; return k; }
+function evDrawdown(ev){
+  const e=entryIdx(ev.ann), end=e<0?N:e;           /* 宣布日（含）以前 */
+  if(end<1) return null;
+  const hi=maxC(Math.max(0,end-WIN),end), stop=Math.min(N,end+WIN), lo=minC(hi,stop);
+  return {ann:(C[end-1]/C[hi]-1)*100, deep:(C[lo]/C[hi]-1)*100, open:end+WIN>N};
+}
+const etfVal=()=>+$("bEtf").value.replace(/[^\d]/g,"")||0;
+function renderBullet(){
+  const pct=+$("bPct").value, total=etfVal()*pct/100;
+  $("bPctTxt").textContent=pct+"%"; $("bTotal").textContent="NT$ "+num(total);
+  const hi=maxC(Math.max(0,N-WIN),N), lo=minC(hi,N), deep=(C[lo]/C[hi]-1)*100, now=(C[N-1]/C[hi]-1)*100;
+  const hiD=D[hi], ann=events.find(e=>{const k=e.ann.replace(/-/g,""); return k>=hiD && k<=D[N-1];});
+  $("tiers").innerHTML=[10,20,30].map((p,i)=>{
+    const byDd=deep<=-p, byAnn=p===20&&!!ann, on=byDd||byAnn;
+    return `<div class="tier${on?" on":""}"><div class="tt">第 ${i+1} 發（1/3）</div><div class="amt">NT$ ${num(total/3)}</div>
+      <div class="cond">修正 ${p}%${p===20?" 或國安進場":""}</div><div class="pt">約 ${num(C[hi]*(1-p/100))} 點</div>
+      <span class="st">${on?(byDd?"本波已到過":"國安已宣布進場"):"尚未到"}</span></div>`;}).join("");
+  $("ddNow").innerHTML=`本波高點 <b>${num(C[hi])}</b>（${fmtD(hiD)}），最新收盤 <b>${num(C[N-1])}</b>（${fmtD(D[N-1])}），距高點 <b>${now.toFixed(1)}%</b>，波段最深 <b>${deep.toFixed(1)}%</b>。`;
+}
+function renderNote(){
+  const five=events.map(calc).filter(r=>r.i>=0&&r.rets[5].done).map(r=>r.rets[5].v), up=five.filter(v=>v>0).length;
+  const thirty=events.map(calc).filter(r=>r.i>=0&&r.rets[30].done).map(r=>r.rets[30].v), up30=thirty.filter(v=>v>0).length;
+  $("noteSweet").innerHTML=five.length?`歷次進場後第 5 個交易日，${five.length} 次中有 <b>${up} 次上漲</b>，平均 <b>${pctTxt(five.reduce((s,v)=>s+v,0)/five.length)}</b>`+(thirty.length?`；拉長到第 30 日，則是 ${thirty.length} 次中 ${up30} 次上漲。`:"。"):"";
+  const L1=events.map(ev=>({ev,d:evDrawdown(ev)})).filter(x=>x.d);
+  $("ddRows").innerHTML=L1.map(({ev,d})=>`<tr><td>${ev.ann.slice(0,4)} ${esc(ev.title)}${d.open?'（進行中）':''}</td><td class="n">${d.ann.toFixed(1)}%</td><td class="n">${d.deep.toFixed(1)}%</td><td>${d.deep<=-30?"①②③":d.deep<=-10?"①②":"②"}</td></tr>`).join("");
+  const a20=L1.filter(x=>x.d.ann<=-20).length, a30=L1.filter(x=>x.d.deep<=-30).length, deeper=L1.filter(x=>x.d.deep<x.d.ann-.05).length;
+  $("noteDd").innerHTML=`${L1.length} 次宣布進場時，有 <b>${a20} 次大盤已從高點修正超過 20%</b>，所以國安宣布和第 2 發的條件常常同時出現。但宣布後<b>有 ${deeper} 次收盤再破底</b>，其中 ${a30} 次波段修正超過 30%，這就是第 3 發要留著的原因。`;
+}
+function saveBullet(){ store.set(BKEY,JSON.stringify({etf:etfVal(),pct:+$("bPct").value})); }
+function loadBullet(){ try{ const b=JSON.parse(store.get(BKEY)||"null"); if(b){ $("bEtf").value=num(b.etf); $("bPct").value=b.pct; } }catch(e){} }
+$("bEtf").addEventListener("input",()=>{ renderBullet(); saveBullet(); });
+$("bEtf").addEventListener("blur",()=>{ $("bEtf").value=num(etfVal()); });
+$("bPct").addEventListener("input",()=>{ renderBullet(); saveBullet(); });
 
 /* 事件列點擊：編輯／刪除／開 K 線 */
 $("rows").addEventListener("click",e=>{
@@ -623,7 +791,7 @@ async function refreshData(){
 $("refreshBtn").addEventListener("click",refreshData);
 
 /* ============ 啟動 ============ */
-load(); loadCache(); buildMonthly(); render(); updPreview();
+load(); loadBullet(); loadCache(); buildMonthly(); render(); updPreview();
 setStatus("ok",`加權指數資料更新至 ${fmtD(D[N-1])}`);
 refreshData();
 </script>
